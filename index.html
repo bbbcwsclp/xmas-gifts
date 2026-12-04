@@ -15,8 +15,8 @@ body{margin:0}
 :root{
   --bg:#f6f1ec; --surface:#ffffff; --ink:#24130f; --muted:#6e5a52; --line:#e6dcd4;
   --spruce:#16613f; --spruce-soft:#e1efe6; --berry:#b3122e; --berry-soft:#f9e1e5;
-  --gold:#b8860b; --gold-soft:#f7ecd2;
-  --banner:#a50f28; --banner-ink:#fff7ef; --snow:rgba(165,15,40,.18);
+  --gold:#8a6408; --gold-soft:#f7ecd2;
+  --banner:#a50f28; --banner-ink:#fff7ef; --snow:rgba(255,255,255,.95); --snow-shadow:rgba(60,30,20,.28);
   --script:"Mountains of Christmas", "Brush Script MT", cursive;
   --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -25,19 +25,20 @@ body{margin:0}
   --bg:#0a1a13; --surface:#11261c; --ink:#f3ebe3; --muted:#a8b5ad; --line:#21392d;
   --spruce:#5fcf95; --spruce-soft:#163325; --berry:#ff6b80; --berry-soft:#3d1820;
   --gold:#f0c24a; --gold-soft:#3a2f12;
-  --banner:#8e0c22; --banner-ink:#fff7ef; --snow:rgba(255,255,255,.55); color-scheme:dark}}
+  --banner:#8e0c22; --banner-ink:#fff7ef; --snow:rgba(255,255,255,.55); --snow-shadow:transparent; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0a1a13; --surface:#11261c; --ink:#f3ebe3; --muted:#a8b5ad; --line:#21392d;
   --spruce:#5fcf95; --spruce-soft:#163325; --berry:#ff6b80; --berry-soft:#3d1820;
   --gold:#f0c24a; --gold-soft:#3a2f12;
-  --banner:#8e0c22; --banner-ink:#fff7ef; --snow:rgba(255,255,255,.55); color-scheme:dark}
+  --banner:#8e0c22; --banner-ink:#fff7ef; --snow:rgba(255,255,255,.55); --snow-shadow:transparent; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
 .wrap{max-width:980px;margin:0 auto;padding-block:20px 48px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   display:flex;flex-direction:column;gap:28px}
 h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
-h2{font-family:var(--script);font-size:30px;font-weight:700;color:var(--berry);line-height:1.1}
+h2{font-size:22px;font-weight:700;line-height:1.15}
+dialog h2{font-size:20px}
 .num{font-variant-numeric:tabular-nums}
 .label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
 
@@ -91,15 +92,12 @@ h2{font-family:var(--script);font-size:30px;font-weight:700;color:var(--berry);l
 .tag .left{color:var(--status);font-weight:600}
 .key{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
-.tag[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 .tag:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--spruce);outline-offset:2px}
 .tag .nm{font-family:var(--display);font-weight:700;font-size:17px}
 .tag .row.top{align-items:flex-start}
 .tag .row.top .nm{color:var(--ink)}
-.tag .val{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;white-space:nowrap}
-.tag .val b{color:var(--ink);font-size:16px;font-weight:700}
-.tag .val small{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-.tag .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.tag .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px;font-size:13px;color:var(--muted)}
+.tag .row>span{white-space:nowrap}
 .tag .bar{height:5px}
 .over{color:var(--berry);font-weight:600}
 .under{color:var(--spruce);font-weight:600}
@@ -115,7 +113,8 @@ h2{font-family:var(--script);font-size:30px;font-weight:700;color:var(--berry);l
 .list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;border-top:4px solid var(--berry)}
 .gift{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
 .gift:first-child{border-top:0}
-.gift .what{min-width:0;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.gift .what{min-width:0;display:flex;flex-direction:column;gap:2px;cursor:pointer;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left}
+.gift .what:disabled{cursor:default}
 .gift .item{font-weight:600}
 .gift .who{font-size:13px;color:var(--muted)}
 .money{text-align:right;font-size:14px;display:flex;flex-direction:column}
@@ -167,7 +166,7 @@ input[type=text],input[type=number],select{font:inherit;font-size:16px;color:var
 .pf-head{padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px;border-left:6px solid var(--status);--status:var(--spruce)}
 .pf-head.close{--status:var(--gold)} .pf-head.full{--status:var(--berry)}
 .pf-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.pf-top h2{font-size:38px}
+.pf-top h2{font-family:var(--script);font-size:38px;color:var(--berry);line-height:1.1}
 .pf-x{border:0;background:transparent;color:var(--muted);font-size:26px;line-height:1;cursor:pointer;padding:2px 6px}
 .pf-money{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
 .pf-money b{color:var(--status);font-weight:700}
@@ -181,6 +180,7 @@ input[type=text],input[type=number],select{font:inherit;font-size:16px;color:var
 .pf-actions{display:flex;gap:8px;flex-wrap:wrap}
 .pf-actions .btn{flex:1}
 .small{padding:5px 10px;font-size:13px}
+.pf-budget{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
 
 .toast{position:fixed;z-index:50;margin:0;border:0;inset:auto;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:14px}
 
@@ -206,15 +206,15 @@ input[type=text],input[type=number],select{font:inherit;font-size:16px;color:var
       <h1>Christmas Gift Tracker</h1>
       <p>Who's getting what, and what's left to wrap</p>
     </div>
-    <div class="ornament" aria-label="Days to Christmas"><b id="days" class="num">–</b><span>days to<br>Christmas</span></div>
+    <div class="ornament" role="img" id="ornament" aria-label="Days to Christmas"><b id="days" class="num">–</b><span id="daysTxt">days to<br>Christmas</span></div>
   </div>
 </header>
 <div class="wrap">
   <section class="band">
     <div class="stats">
       <div class="stat"><span class="label">Budget</span><b id="tBudget" class="num">$0</b></div>
-      <div class="stat"><span class="label">Spent</span><b id="tSpent" class="num">$0</b><span id="tCards" class="note num" hidden></span></div>
-      <div class="stat"><span class="label">Left</span><b id="tLeft" class="num">$0</b></div>
+      <div class="stat"><span class="label">Cash spent</span><b id="tSpent" class="num">$0</b><span id="tCards" class="note num" hidden></span></div>
+      <div class="stat"><span class="label">Left in budget</span><b id="tLeft" class="num">$0</b></div>
       <div class="stat"><span class="label">Saved vs retail</span><b id="tSaved" class="num">$0</b></div>
       <div class="meter">
         <div class="bar" id="progress" aria-hidden="true"></div>
@@ -267,7 +267,7 @@ input[type=text],input[type=number],select{font:inherit;font-size:16px;color:var
       <fieldset class="f full who-pick" id="gPeopleBox"><legend>For <span id="gPeopleHint">(tap everyone getting this)</span></legend><div id="gPeople" class="pick"></div></fieldset>
       <label class="f" id="gRetailLbl"><span id="gRetailTxt">Retail price</span><input type="number" id="gRetail" min="0" step="0.01" inputmode="decimal"></label>
       <label class="f" id="gPaidLbl">Price paid<input type="number" id="gPaid" min="0" step="0.01" inputmode="decimal"></label>
-      <label class="f full" id="gCardLbl">Gift card used (free)<input type="number" id="gCard" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+      <label class="f full" id="gCardLbl">Paid with gift card (no cash)<input type="number" id="gCard" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
       <label class="f full">Notes<input type="text" id="gNote" maxlength="200" placeholder="Size, color, where to buy…"></label>
     </div>
     <div class="checks">
@@ -314,17 +314,18 @@ input[type=text],input[type=number],select{font:inherit;font-size:16px;color:var
     </div>
     <div class="pf-sec"><h3><span id="pfGiftsH">Gifts</span></h3><div id="pfGifts"></div></div>
     <div class="pf-sec"><h3><span id="pfIdeasH">Ideas</span></h3><div id="pfIdeas"></div></div>
-    <div class="pf-sec"><h3>Budget<button type="button" class="btn ghost small" id="pfEdit">Edit</button></h3></div>
+    <div class="pf-sec"><h3>Budget</h3><div class="pf-budget"><span id="pfBudget" class="num"></span><button type="button" class="btn ghost small" id="pfEdit">Edit person</button></div></div>
     <button type="button" class="btn done-btn" id="pfDone">Done shopping for them</button>
   </div>
 </dialog>
 
-<div class="toast" id="toast" popover="manual"></div>
+<div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 
 <script>
 const $ = id => document.getElementById(id);
-const money = n => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString();
-const state = { people: [], gifts: [], focus: null, filter: "all", db: null, readOnly: false };
+const money = n => { const c=Math.round(Math.abs(n)*100)/100;
+  return (n < 0 ? "−$" : "$") + c.toLocaleString(undefined,{minimumFractionDigits:Number.isInteger(c)?0:2,maximumFractionDigits:2}); };
+const state = { people: [], gifts: [], filter: "all", db: null, readOnly: false, loaded: false };
 let profileName = null, convertingIdea = false;
 const realGifts = () => state.gifts.filter(g=>!g.idea);
 let editingGift = null, editingPerson = null, pendingDelete = false;
@@ -334,7 +335,9 @@ function daysToChristmas(){
   const xmas = new Date(y,11,25); const today = new Date(now.getFullYear(),now.getMonth(),now.getDate());
   return Math.round((xmas - today)/86400000);
 }
-$("days").textContent = daysToChristmas();
+{ const d=daysToChristmas();
+  if(d===0){ $("days").textContent="🎄"; $("daysTxt").textContent="Merry Christmas!"; $("ornament").setAttribute("aria-label","Merry Christmas!"); }
+  else { $("days").textContent=d; $("ornament").setAttribute("aria-label",`${d} day${d===1?"":"s"} to Christmas`); if(d===1) $("daysTxt").innerHTML="day to<br>Christmas"; } }
 
 function toast(msg){ const t=$("toast"); t.textContent=msg;
   try{ if(t.matches(":popover-open")) t.hidePopover(); t.showPopover(); }catch(_){ t.style.display="block"; }
@@ -344,10 +347,11 @@ function el(tag, attrs={}, ...kids){ const e=document.createElement(tag); for(co
 const covered = g => (+g.paid||0) + (+g.card||0);
 function personStats(name){
   const all = state.gifts.filter(x=>x.person===name);
-  const g = all.filter(x=>!x.idea);
-  const spent = g.reduce((s,x)=>s+covered(x),0);
-  const value = g.reduce((s,x)=>s+(+x.retail||covered(x)),0);
-  return { value, count:g.length, ideas:all.length-g.length, all:all.length, spent };
+  const g = all.filter(x=>!x.idea), b = g.filter(x=>x.bought);
+  const spent = b.reduce((s,x)=>s+covered(x),0);
+  const card = b.reduce((s,x)=>s+(+x.card||0),0);
+  const value = b.reduce((s,x)=>s+(+x.retail||covered(x)),0);
+  return { value, card, count:g.length, ideas:all.length-g.length, all:all.length, spent };
 }
 
 function render(){
@@ -355,21 +359,21 @@ function render(){
   const budget = state.people.reduce((s,p)=>s+(+p.budget||0),0);
   const gifts = realGifts();
   const bought = gifts.filter(g=>g.bought);
-  const cash = gifts.reduce((s,g)=>s+(+g.paid||0),0);
-  const cards = gifts.reduce((s,g)=>s+(+g.card||0),0);
+  const cash = bought.reduce((s,g)=>s+(+g.paid||0),0);
+  const cards = bought.reduce((s,g)=>s+(+g.card||0),0);
   const spent = cash + cards;
-  const saved = gifts.reduce((s,g)=>s+Math.max(0,(+g.retail||covered(g))-(+g.paid||0)),0);
+  const saved = bought.reduce((s,g)=>s+Math.max(0,(+g.retail||covered(g))-(+g.paid||0)),0);
   $("tBudget").textContent=money(budget); $("tSpent").textContent=money(cash);
-  $("tCards").textContent = cards ? `+ ${money(cards)} gift cards` : ""; $("tCards").hidden=!cards;
+  $("tCards").textContent = cards ? `+ ${money(cards)} from gift cards` : ""; $("tCards").hidden=!cards;
   $("tLeft").textContent=money(budget-spent); $("tLeft").className="num "+(budget-spent<0?"over":"");
   $("tSaved").textContent=money(saved);
-  const n=gifts.length||1, w=gifts.filter(g=>g.wrapped).length, b=bought.length;
+  const n=gifts.length||1, w=gifts.filter(g=>g.wrapped).length, bw=gifts.filter(g=>g.bought&&!g.wrapped).length;
   const pb=$("progress"); pb.replaceChildren(
     el("i",{style:`width:${w/n*100}%;background:var(--berry)`}),
-    el("i",{style:`width:${(b-Math.min(b,w))/n*100}%;background:var(--gold)`}));
+    el("i",{style:`width:${bw/n*100}%;background:var(--gold)`}));
   $("legend").replaceChildren(
     el("span",{},el("em",{style:"background:var(--berry)"}),`${w} wrapped`),
-    el("span",{},el("em",{style:"background:var(--gold)"}),`${b} bought`),
+    el("span",{},el("em",{style:"background:var(--gold)"}),`${bw} bought, not wrapped`),
     el("span",{},el("em",{style:"background:var(--line)"}),`${gifts.length} gifts total`));
 
   // people
@@ -379,10 +383,8 @@ function render(){
   for(const p of state.people){
     const s=personStats(p.name), left=(+p.budget||0)-s.spent, pct=p.budget?Math.min(100,s.spent/p.budget*100):0;
     const status = p.done ? "done" : left<=0 ? "full" : pct>=75 ? "close" : "open";
-    const tag=el("button",{class:"tag "+status,type:"button","aria-label":`Open ${p.name}'s profile`,
-      onclick:()=>openProfile(p.name)},
-      el("span",{class:"row top"},el("span",{class:"nm"},p.name),
-        s.count? el("span",{class:"num val"},el("b",{},money(s.value)),el("small",{},"value")) : el("span",{})),
+    const tag=el("button",{class:"tag "+status,type:"button",onclick:()=>openProfile(p.name)},
+      el("span",{class:"nm"},p.name),
       el("span",{class:"row"},el("span",{class:"num"},`${s.count} gift${s.count===1?"":"s"}`+(s.ideas?` · ${s.ideas} idea${s.ideas===1?"":"s"}`:""))),
       el("span",{class:"bar"},el("i",{style:`width:${pct}%`})),
       el("span",{class:"row"},el("span",{class:"num left"},left<0?`${money(-left)} over`:left>0?`${money(left)} left`:"On budget"),
@@ -390,7 +392,12 @@ function render(){
     (p.done?pd:pc).append(tag);
   }
   if(state.people.length && doneCount===state.people.length) pc.append(el("p",{class:"note"},"Everyone's done. Nice work!"));
-  if(!state.people.length) pc.append(el("p",{class:"note"},"No people yet. Add someone to start a list."));
+  if(!state.people.length && state.loaded){
+    pc.append(el("p",{class:"note"},"No people yet. Add someone to start a list."));
+    if(state.db && !state.readOnly) pc.append(el("button",{type:"button",class:"btn ghost",onclick:()=>write(async()=>{
+      for(const [name,budget] of STARTER_PEOPLE) await state.db.collection("people").doc(slug(name)).set({name,budget});
+    },"Last year's people added")},"Start with last year's people"));
+  }
 
   // gifts
   $("giftsTitle").textContent = state.filter==="ideas" ? "Gift ideas" : "All gifts";
@@ -401,8 +408,14 @@ function render(){
   const gc=$("gifts"); gc.replaceChildren(...list.map(g=>giftRow(g,true)));
   if(!list.length) gc.append(el("div",{class:"empty"},
     state.filter==="ideas" ? "No ideas yet. Open someone's card and tap Add idea." :
-    realGifts().length ? "Nothing here. Try another filter." : "No gifts yet. Tap Add gift to start."));
-  document.querySelectorAll("#filter button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===state.filter)));
+    realGifts().length ? "Nothing here. Try another filter." :
+    !state.loaded ? "Loading your list…" :
+    state.people.length ? "No gifts yet. Tap Add gift to start." : "Add a person first, then add their gifts."));
+  const counts={all:realGifts().length, tobuy:realGifts().filter(g=>!g.bought).length,
+    towrap:realGifts().filter(g=>g.bought&&!g.wrapped).length, ideas:state.gifts.filter(g=>g.idea).length};
+  const names={all:"All",tobuy:"To buy",towrap:"To wrap",ideas:"Ideas"};
+  document.querySelectorAll("#filter button").forEach(b=>{ b.setAttribute("aria-pressed",String(b.dataset.f===state.filter));
+    b.textContent=`${names[b.dataset.f]} (${counts[b.dataset.f]})`; });
   for(const id of ["addGift","addPerson"]) $(id).hidden=state.readOnly||!state.db;
   if(profileName) renderProfile();
 }
@@ -412,18 +425,24 @@ function giftRow(g, showWho){
   const sub = [];
   if(showWho) sub.push(el("span",{class:"who"},g.person));
   if(g.note) sub.push(el("span",{class:"gnote"},g.note));
-  const what = el("div",{class:"what",onclick:()=>openGift(g),role:"button",tabindex:"0",onkeydown:e=>{if(e.key==="Enter")openGift(g);}},
+  const what = el("button",{type:"button",class:"what",onclick:()=>openGift(g)},
     el("span",{class:"item"},g.item), ...sub);
+  const ro = state.readOnly||!state.db;
+  if(ro) what.disabled=true;
   if(g.idea){
     return el("div",{class:"gift idea"}, what,
       el("div",{class:"money num"}, r? el("span",{class:"est"},`~${money(r)}`) : el("span",{})),
-      el("div",{class:"chips"}, el("button",{type:"button",class:"chip got",onclick:()=>gotIt(g)},"Got it")));
+      ro? el("span",{}) : el("div",{class:"chips"}, el("button",{type:"button",class:"chip got",onclick:()=>gotIt(g)},"Got it")));
   }
   return el("div",{class:"gift"}, what,
     el("div",{class:"money num"}, el("span",{},money(pd)), cd? el("span",{class:"cardamt"},`+${money(cd)} card`) : el("span",{}), r>pd+cd? el("s",{},money(r)) : el("span",{})),
     el("div",{class:"chips"},
-      el("button",{type:"button",class:"chip bought","aria-pressed":String(!!g.bought),onclick:()=>toggle(g,"bought")},g.bought?"Bought":"Not bought"),
-      el("button",{type:"button",class:"chip wrapped","aria-pressed":String(!!g.wrapped),onclick:()=>toggle(g,"wrapped")},g.wrapped?"Wrapped":"Not wrapped")));
+      chip(g,"bought","Bought",ro), chip(g,"wrapped","Wrapped",ro)));
+}
+function chip(g,key,label,ro){
+  const b=el("button",{type:"button",class:"chip "+key,"aria-pressed":String(!!g[key]),onclick:()=>toggle(g,key)},label);
+  if(ro) b.disabled=true;
+  return b;
 }
 
 // profile
@@ -436,8 +455,8 @@ function renderProfile(){
   $("pfDone").textContent = p.done ? "Move back to shopping" : `Done shopping for ${p.name}`;
   $("pfDone").classList.toggle("undo",!!p.done);
   $("pfName").textContent=p.name;
-  const pcard=state.gifts.filter(g=>g.person===p.name&&!g.idea).reduce((t,g)=>t+(+g.card||0),0);
-  $("pfSpent").textContent=`${money(s.spent)} of ${money(budget)}`+(pcard?` (${money(pcard)} gift card)`:"")+(s.count?` · ${money(s.value)} value`:"");
+  $("pfSpent").textContent=`${money(s.spent)} of ${money(budget)} spent`+(s.card?` (${money(s.card)} gift card)`:"")+(s.value>s.spent?` · ${money(s.value)} value`:"");
+  $("pfBudget").textContent=money(budget);
   $("pfLeft").textContent=left<0?`${money(-left)} over`:left>0?`${money(left)} left`:"Right on budget";
   $("pfBar").style.width=pct+"%";
   const mine=state.gifts.filter(g=>g.person===p.name).sort((a,b)=>a.item.localeCompare(b.item));
@@ -565,7 +584,6 @@ $("pDelete").onclick=async()=>{
     for(const g of state.gifts.filter(x=>x.person===p.name)) await state.db.collection("gifts").doc(g.id).delete();
     await state.db.collection("people").doc(p.id).delete();
   }, `${p.name} removed`);
-  if(state.focus===p.name){state.focus=null;render();}
 };
 
 // falling snow
@@ -574,7 +592,8 @@ $("pDelete").onclick=async()=>{
   const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
   function size(){ W=c.width=innerWidth*devicePixelRatio; H=c.height=innerHeight*devicePixelRatio;
     flakes=Array.from({length:Math.min(90,Math.round(innerWidth/9))},()=>({x:Math.random()*W,y:Math.random()*H,r:(1+Math.random()*2.6)*devicePixelRatio,s:.3+Math.random()*.9,d:Math.random()*6})); }
-  function draw(){ x.clearRect(0,0,W,H); x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--snow");
+  function draw(){ x.clearRect(0,0,W,H); const cs=getComputedStyle(document.documentElement);
+    x.fillStyle=cs.getPropertyValue("--snow"); x.shadowColor=cs.getPropertyValue("--snow-shadow").trim()||"transparent"; x.shadowBlur=3*devicePixelRatio;
     for(const f of flakes){ x.beginPath(); x.arc(f.x,f.y,f.r,0,7); x.fill(); } }
   function tick(t){ for(const f of flakes){ f.y+=f.s*devicePixelRatio; f.x+=Math.sin(t/1600+f.d)*.35*devicePixelRatio; if(f.y>H+5){f.y=-5;f.x=Math.random()*W;} } draw(); requestAnimationFrame(tick); }
   size(); addEventListener("resize",size); if(still) draw(); else requestAnimationFrame(tick);
@@ -622,13 +641,6 @@ function makeStore(client){
 // Last year's people, offered as a one-time starting point when the list is empty
 const STARTER_PEOPLE = [["Ant",50],["Blake",50],["Dana",32],["Debbie",50],["Dustin",50],["Embrie",120],["Emily",50],["JPK",50],["Talan",80],["Tracie",50]];
 
-function offerStarter(){
-  if(state.people.length || !state.db) return;
-  const pc=$("people");
-  pc.append(el("button",{type:"button",class:"btn ghost",onclick:()=>write(async()=>{
-    for(const [name,budget] of STARTER_PEOPLE) await state.db.collection("people").doc(slug(name)).set({name,budget});
-  },"Last year's people added")},"Start with last year's people"));
-}
 
 render();
 (function(){
@@ -639,9 +651,10 @@ render();
   const db = makeStore(supabase.createClient(SUPABASE_URL, SUPABASE_KEY));
   state.db = db;
   const fail = () => { $("status").textContent = "The list stopped syncing. Reload the page to reconnect."; };
-  let peopleLoaded=false;
-  db.collection("people").onSnapshot(s=>{ peopleLoaded=true; state.people=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name)); render(); offerStarter(); }, fail);
-  db.collection("gifts").onSnapshot(s=>{ state.gifts=s.docs.map(d=>({id:d.id,...d.data()})); render(); if(peopleLoaded) offerStarter(); }, fail);
+  let gotPeople=false, gotGifts=false;
+  const ready=()=>{ state.loaded=gotPeople&&gotGifts; render(); };
+  db.collection("people").onSnapshot(s=>{ gotPeople=true; state.people=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name)); ready(); }, fail);
+  db.collection("gifts").onSnapshot(s=>{ gotGifts=true; state.gifts=s.docs.map(d=>({id:d.id,...d.data()})); ready(); }, fail);
 })();
 </script>
 </body>
