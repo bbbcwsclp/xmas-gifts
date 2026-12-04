@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Christmas Gift Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap">
+<style>
+html{color-scheme:light}
+body{margin:0}
+[hidden]{display:none!important}
+
+/* Layout: a red holiday banner with an ornament countdown, a totals card, gift-tag cards per person, then the gift list; snow falls behind */
+:root{
+  --bg:#f6f1ec; --surface:#ffffff; --ink:#24130f; --muted:#6e5a52; --line:#e6dcd4;
+  --spruce:#16613f; --spruce-soft:#e1efe6; --berry:#b3122e; --berry-soft:#f9e1e5;
+  --gold:#b8860b; --gold-soft:#f7ecd2;
+  --banner:#a50f28; --banner-ink:#fff7ef; --snow:rgba(165,15,40,.18);
+  --script:"Mountains of Christmas", "Brush Script MT", cursive;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a1a13; --surface:#11261c; --ink:#f3ebe3; --muted:#a8b5ad; --line:#21392d;
+  --spruce:#5fcf95; --spruce-soft:#163325; --berry:#ff6b80; --berry-soft:#3d1820;
+  --gold:#f0c24a; --gold-soft:#3a2f12;
+  --banner:#8e0c22; --banner-ink:#fff7ef; --snow:rgba(255,255,255,.55); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a1a13; --surface:#11261c; --ink:#f3ebe3; --muted:#a8b5ad; --line:#21392d;
+  --spruce:#5fcf95; --spruce-soft:#163325; --berry:#ff6b80; --berry-soft:#3d1820;
+  --gold:#f0c24a; --gold-soft:#3a2f12;
+  --banner:#8e0c22; --banner-ink:#fff7ef; --snow:rgba(255,255,255,.55); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:980px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:28px}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
+h2{font-family:var(--script);font-size:30px;font-weight:700;color:var(--berry);line-height:1.1}
+.num{font-variant-numeric:tabular-nums}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+
+/* banner */
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.banner,.wrap{position:relative;z-index:1}
+.banner{background:var(--banner);color:var(--banner-ink);
+  background-image:radial-gradient(rgba(255,255,255,.09) 1.5px,transparent 1.6px);background-size:22px 22px}
+.banner::after{content:"";display:block;height:12px;
+  background:repeating-linear-gradient(-45deg,#fff7ef 0 10px,#c8102e 10px 20px,#fff7ef 20px 30px,#1d7a4c 30px 40px)}
+.banner-in{max-width:980px;margin:0 auto;padding-block:22px 26px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;align-items:center;justify-content:space-between;gap:20px}
+.banner h1{font-family:var(--script);font-weight:700;font-size:clamp(36px,8vw,58px);line-height:1;letter-spacing:0}
+.banner p{margin:6px 0 0;font-size:15px;opacity:.9}
+.ornament{flex:none;position:relative;width:112px;height:112px;border-radius:50%;margin-top:14px;
+  background:radial-gradient(circle at 34% 30%,#ffe9a6 0,#e2ad2c 32%,#a8740a 100%);
+  color:#3b1d05;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:inset 0 -8px 16px rgba(0,0,0,.18),0 6px 18px rgba(0,0,0,.25)}
+.ornament::before{content:"";position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:30px;height:14px;border-radius:4px 4px 2px 2px;
+  background:linear-gradient(90deg,#8a8a8a,#e6e6e6,#8a8a8a)}
+.ornament::after{content:"";position:absolute;top:-24px;left:50%;transform:translateX(-50%);width:14px;height:14px;border:3px solid #d9d9d9;border-radius:50%}
+.ornament b{font-family:var(--display);font-size:40px;line-height:1;font-weight:800}
+.ornament span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center;line-height:1.15}
+@media (prefers-reduced-motion:no-preference){.ornament{animation:sway 5s ease-in-out infinite;transform-origin:50% -24px}}
+@keyframes sway{0%,100%{rotate:-4deg}50%{rotate:4deg}}
+
+/* totals card */
+.band{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:-6px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:var(--display);font-size:24px;font-weight:700}
+#tSaved{color:var(--spruce)}
+.meter{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend em{font-style:normal;display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+
+/* people tags */
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tag{background:var(--surface);border:1px solid var(--line);border-radius:6px 18px 18px 6px;padding:14px 12px 12px 18px;overflow:hidden;display:flex;flex-direction:column;gap:6px;
+  cursor:pointer;text-align:left;font:inherit;color:inherit;position:relative}
+.tag::after{content:"";position:absolute;top:0;bottom:0;left:0;width:5px}
+.tag{--status:var(--spruce)}
+.tag.close{--status:var(--gold)}
+.tag.full{--status:var(--berry)}
+.tag::after{background:var(--status)}
+.tag .bar i{background:var(--status)}
+.tag .left{color:var(--status);font-weight:600}
+.key{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.tag[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.tag:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--spruce);outline-offset:2px}
+.tag .nm{font-family:var(--display);font-weight:700;font-size:17px}
+.tag .row.top{align-items:flex-start}
+.tag .row.top .nm{color:var(--ink)}
+.tag .val{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;white-space:nowrap}
+.tag .val b{color:var(--ink);font-size:16px;font-weight:700}
+.tag .val small{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.tag .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.tag .bar{height:5px}
+.over{color:var(--berry);font-weight:600}
+.under{color:var(--spruce);font-weight:600}
+
+/* gifts */
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);color:var(--muted);padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--spruce-soft);color:var(--spruce);font-weight:600}
+.btn{border:1px solid var(--berry);background:var(--berry);color:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--berry)}
+.btn.danger{border-color:var(--berry);background:transparent;color:var(--berry)}
+.list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;border-top:4px solid var(--berry)}
+.gift{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.gift:first-child{border-top:0}
+.gift .what{min-width:0;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.gift .item{font-weight:600}
+.gift .who{font-size:13px;color:var(--muted)}
+.money{text-align:right;font-size:14px;display:flex;flex-direction:column}
+.who-pick{border:0;margin:0;padding:0;min-width:0}
+.who-pick legend{padding:0;margin-bottom:4px;font-size:13px;color:var(--muted);font-weight:500}
+.who-pick legend span{font-weight:400}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick label{position:relative}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick span{display:inline-block;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 12px;font-size:15px;cursor:pointer}
+.pick input:checked+span{background:var(--berry);border-color:var(--berry);color:#fff;font-weight:600}
+.pick input:focus-visible+span{outline:2px solid var(--spruce);outline-offset:2px}
+.done-wrap{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.done-h{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tag.done{--status:var(--muted);background:var(--bg);opacity:.85}
+.tag.done .nm::before{content:"✓";color:var(--spruce);margin-right:6px}
+.pf-head.done{--status:var(--muted)}
+.done-btn{width:100%;background:var(--spruce);border-color:var(--spruce)}
+.done-btn.undo{background:transparent;color:var(--spruce)}
+.money .cardamt{font-size:12px;color:var(--spruce);font-weight:600}
+.money s{color:var(--muted);font-size:12px}
+.chips{display:flex;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:5px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.bought[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.chip.wrapped[aria-pressed="true"]{background:var(--berry-soft);border-color:var(--berry);color:var(--berry)}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+
+/* editor sheet */
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(10,20,15,.45)}
+form{display:flex;flex-direction:column;gap:12px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fields .full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+input[type=text],input[type=number],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.checks{display:flex;gap:18px}
+.checks label{display:flex;gap:6px;align-items:center;font-size:14px}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.actions .spacer{flex:1}
+/* ideas */
+.gift.idea .item::before{content:"Idea";font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--spruce);background:var(--spruce-soft);border-radius:4px;padding:1px 6px;margin-right:8px;vertical-align:1px}
+.gift .gnote{font-size:13px;color:var(--muted);font-style:italic;overflow-wrap:anywhere}
+.chip.got{border-color:var(--spruce);background:var(--spruce);color:#fff}
+.money .est{color:var(--muted)}
+
+/* profile */
+#profileDlg{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);padding:0;overflow:auto}
+.pf-head{padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px;border-left:6px solid var(--status);--status:var(--spruce)}
+.pf-head.close{--status:var(--gold)} .pf-head.full{--status:var(--berry)}
+.pf-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pf-top h2{font-size:38px}
+.pf-x{border:0;background:transparent;color:var(--muted);font-size:26px;line-height:1;cursor:pointer;padding:2px 6px}
+.pf-money{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.pf-money b{color:var(--status);font-weight:700}
+.pf-head .bar i{background:var(--status)}
+.pf-body{padding:4px 18px 18px;display:flex;flex-direction:column;gap:18px}
+.pf-sec{display:flex;flex-direction:column;gap:8px}
+.pf-sec h3{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.pf-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pf-list .gift{padding:10px 12px}
+.pf-empty{font-size:14px;color:var(--muted);padding:12px;border:1px dashed var(--line);border-radius:10px;text-align:center}
+.pf-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pf-actions .btn{flex:1}
+.small{padding:5px 10px;font-size:13px}
+
+.toast{position:fixed;z-index:50;margin:0;border:0;inset:auto;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:14px}
+
+@media (max-width:640px){
+  .ornament{width:92px;height:92px}
+  .ornament b{font-size:32px}
+  .ornament span{font-size:9.5px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gift{grid-template-columns:minmax(0,1fr) auto}
+  .gift .chips{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s ease}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<header class="banner">
+  <div class="banner-in">
+    <div>
+      <h1>Christmas Gift Tracker</h1>
+      <p>Who's getting what, and what's left to wrap</p>
+    </div>
+    <div class="ornament" aria-label="Days to Christmas"><b id="days" class="num">–</b><span>days to<br>Christmas</span></div>
+  </div>
+</header>
+<div class="wrap">
+  <section class="band">
+    <div class="stats">
+      <div class="stat"><span class="label">Budget</span><b id="tBudget" class="num">$0</b></div>
+      <div class="stat"><span class="label">Spent</span><b id="tSpent" class="num">$0</b><span id="tCards" class="note num" hidden></span></div>
+      <div class="stat"><span class="label">Left</span><b id="tLeft" class="num">$0</b></div>
+      <div class="stat"><span class="label">Saved vs retail</span><b id="tSaved" class="num">$0</b></div>
+      <div class="meter">
+        <div class="bar" id="progress" aria-hidden="true"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <div class="head">
+      <h2>Nice list</h2>
+      <button class="btn ghost" id="addPerson" type="button">Add person</button>
+    </div>
+    <div class="key" aria-label="Card colors">
+      <span style="--c:var(--spruce)">Still shopping</span>
+      <span style="--c:var(--gold)">Almost there (75% spent)</span>
+      <span style="--c:var(--berry)">At or over budget</span>
+    </div>
+    <div class="people" id="people"></div>
+    <div class="done-wrap" id="doneWrap" hidden>
+      <h3 class="done-h" id="doneH">Done shopping</h3>
+      <div class="people" id="peopleDone"></div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <div class="head">
+      <h2 id="giftsTitle">All gifts</h2>
+      <div class="tools">
+        <div class="seg" id="filter" role="group" aria-label="Filter gifts">
+          <button type="button" data-f="all" aria-pressed="true">All</button>
+          <button type="button" data-f="tobuy" aria-pressed="false">To buy</button>
+          <button type="button" data-f="towrap" aria-pressed="false">To wrap</button>
+          <button type="button" data-f="ideas" aria-pressed="false">Ideas</button>
+        </div>
+        <button class="btn" id="addGift" type="button">Add gift</button>
+      </div>
+    </div>
+    <div class="list" id="gifts"><div class="empty">Loading your list…</div></div>
+    <p class="note" id="status"></p>
+  </section>
+</div>
+
+<dialog id="giftDlg">
+  <form id="giftForm">
+    <h2 id="giftDlgTitle">Add gift</h2>
+    <div class="fields">
+      <label class="f full">Gift<input type="text" id="gItem" required maxlength="80"></label>
+      <label class="f full" id="gPersonLbl">For<select id="gPerson" required></select></label>
+      <fieldset class="f full who-pick" id="gPeopleBox"><legend>For <span id="gPeopleHint">(tap everyone getting this)</span></legend><div id="gPeople" class="pick"></div></fieldset>
+      <label class="f" id="gRetailLbl"><span id="gRetailTxt">Retail price</span><input type="number" id="gRetail" min="0" step="0.01" inputmode="decimal"></label>
+      <label class="f" id="gPaidLbl">Price paid<input type="number" id="gPaid" min="0" step="0.01" inputmode="decimal"></label>
+      <label class="f full" id="gCardLbl">Gift card used (free)<input type="number" id="gCard" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+      <label class="f full">Notes<input type="text" id="gNote" maxlength="200" placeholder="Size, color, where to buy…"></label>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="gIdea"> Just an idea</label>
+      <label id="gBoughtLbl"><input type="checkbox" id="gBought"> Bought</label>
+      <label id="gWrappedLbl"><input type="checkbox" id="gWrapped"> Wrapped</label>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="gDelete">Delete</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost" id="gCancel">Cancel</button>
+      <button type="submit" class="btn">Save gift</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="personDlg">
+  <form id="personForm">
+    <h2 id="personDlgTitle">Add person</h2>
+    <div class="fields">
+      <label class="f full">Name<input type="text" id="pName" required maxlength="40"></label>
+      <label class="f full">Budget<input type="number" id="pBudget" min="0" step="1" inputmode="decimal" required></label>
+    </div>
+    <p class="note" id="pDeleteNote" hidden></p>
+    <div class="actions">
+      <button type="button" class="btn danger" id="pDelete">Remove</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost" id="pCancel">Cancel</button>
+      <button type="submit" class="btn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="profileDlg" aria-labelledby="pfName">
+  <div class="pf-head" id="pfHead">
+    <div class="pf-top"><h2 id="pfName"></h2><button type="button" class="pf-x" id="pfClose" aria-label="Close">×</button></div>
+    <div class="pf-money"><span id="pfSpent" class="num"></span><b id="pfLeft" class="num"></b></div>
+    <div class="bar"><i id="pfBar"></i></div>
+  </div>
+  <div class="pf-body">
+    <div class="pf-actions">
+      <button type="button" class="btn" id="pfAddGift">Add gift</button>
+      <button type="button" class="btn ghost" id="pfAddIdea">Add idea</button>
+    </div>
+    <div class="pf-sec"><h3><span id="pfGiftsH">Gifts</span></h3><div id="pfGifts"></div></div>
+    <div class="pf-sec"><h3><span id="pfIdeasH">Ideas</span></h3><div id="pfIdeas"></div></div>
+    <div class="pf-sec"><h3>Budget<button type="button" class="btn ghost small" id="pfEdit">Edit</button></h3></div>
+    <button type="button" class="btn done-btn" id="pfDone">Done shopping for them</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" popover="manual"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = n => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString();
+const state = { people: [], gifts: [], focus: null, filter: "all", db: null, readOnly: false };
+let profileName = null, convertingIdea = false;
+const realGifts = () => state.gifts.filter(g=>!g.idea);
+let editingGift = null, editingPerson = null, pendingDelete = false;
+
+function daysToChristmas(){
+  const now = new Date(); const y = now.getMonth()===11 && now.getDate()>25 ? now.getFullYear()+1 : now.getFullYear();
+  const xmas = new Date(y,11,25); const today = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  return Math.round((xmas - today)/86400000);
+}
+$("days").textContent = daysToChristmas();
+
+function toast(msg){ const t=$("toast"); t.textContent=msg;
+  try{ if(t.matches(":popover-open")) t.hidePopover(); t.showPopover(); }catch(_){ t.style.display="block"; }
+  clearTimeout(toast.h); toast.h=setTimeout(()=>{ try{t.hidePopover();}catch(_){ t.style.display="none"; } },2200); }
+function el(tag, attrs={}, ...kids){ const e=document.createElement(tag); for(const[k,v] of Object.entries(attrs)){ if(k==="class") e.className=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2),v); else e.setAttribute(k,v);} for(const k of kids) e.append(k); return e; }
+
+const covered = g => (+g.paid||0) + (+g.card||0);
+function personStats(name){
+  const all = state.gifts.filter(x=>x.person===name);
+  const g = all.filter(x=>!x.idea);
+  const spent = g.reduce((s,x)=>s+covered(x),0);
+  const value = g.reduce((s,x)=>s+(+x.retail||covered(x)),0);
+  return { value, count:g.length, ideas:all.length-g.length, all:all.length, spent };
+}
+
+function render(){
+  // totals
+  const budget = state.people.reduce((s,p)=>s+(+p.budget||0),0);
+  const gifts = realGifts();
+  const bought = gifts.filter(g=>g.bought);
+  const cash = gifts.reduce((s,g)=>s+(+g.paid||0),0);
+  const cards = gifts.reduce((s,g)=>s+(+g.card||0),0);
+  const spent = cash + cards;
+  const saved = gifts.reduce((s,g)=>s+Math.max(0,(+g.retail||covered(g))-(+g.paid||0)),0);
+  $("tBudget").textContent=money(budget); $("tSpent").textContent=money(cash);
+  $("tCards").textContent = cards ? `+ ${money(cards)} gift cards` : ""; $("tCards").hidden=!cards;
+  $("tLeft").textContent=money(budget-spent); $("tLeft").className="num "+(budget-spent<0?"over":"");
+  $("tSaved").textContent=money(saved);
+  const n=gifts.length||1, w=gifts.filter(g=>g.wrapped).length, b=bought.length;
+  const pb=$("progress"); pb.replaceChildren(
+    el("i",{style:`width:${w/n*100}%;background:var(--berry)`}),
+    el("i",{style:`width:${(b-Math.min(b,w))/n*100}%;background:var(--gold)`}));
+  $("legend").replaceChildren(
+    el("span",{},el("em",{style:"background:var(--berry)"}),`${w} wrapped`),
+    el("span",{},el("em",{style:"background:var(--gold)"}),`${b} bought`),
+    el("span",{},el("em",{style:"background:var(--line)"}),`${gifts.length} gifts total`));
+
+  // people
+  const pc=$("people"), pd=$("peopleDone"); pc.replaceChildren(); pd.replaceChildren();
+  const doneCount=state.people.filter(p=>p.done).length;
+  $("doneWrap").hidden=!doneCount; $("doneH").textContent=`Done shopping · ${doneCount} of ${state.people.length}`;
+  for(const p of state.people){
+    const s=personStats(p.name), left=(+p.budget||0)-s.spent, pct=p.budget?Math.min(100,s.spent/p.budget*100):0;
+    const status = p.done ? "done" : left<=0 ? "full" : pct>=75 ? "close" : "open";
+    const tag=el("button",{class:"tag "+status,type:"button","aria-label":`Open ${p.name}'s profile`,
+      onclick:()=>openProfile(p.name)},
+      el("span",{class:"row top"},el("span",{class:"nm"},p.name),
+        s.count? el("span",{class:"num val"},el("b",{},money(s.value)),el("small",{},"value")) : el("span",{})),
+      el("span",{class:"row"},el("span",{class:"num"},`${s.count} gift${s.count===1?"":"s"}`+(s.ideas?` · ${s.ideas} idea${s.ideas===1?"":"s"}`:""))),
+      el("span",{class:"bar"},el("i",{style:`width:${pct}%`})),
+      el("span",{class:"row"},el("span",{class:"num left"},left<0?`${money(-left)} over`:left>0?`${money(left)} left`:"On budget"),
+        el("span",{class:"num"},`${money(s.spent)} / ${money(+p.budget||0)}`)));
+    (p.done?pd:pc).append(tag);
+  }
+  if(state.people.length && doneCount===state.people.length) pc.append(el("p",{class:"note"},"Everyone's done. Nice work!"));
+  if(!state.people.length) pc.append(el("p",{class:"note"},"No people yet. Add someone to start a list."));
+
+  // gifts
+  $("giftsTitle").textContent = state.filter==="ideas" ? "Gift ideas" : "All gifts";
+  let list = state.filter==="ideas" ? state.gifts.filter(g=>g.idea) : realGifts();
+  if(state.filter==="tobuy") list=list.filter(g=>!g.bought);
+  if(state.filter==="towrap") list=list.filter(g=>g.bought&&!g.wrapped);
+  list.sort((a,b)=>a.person.localeCompare(b.person)||a.item.localeCompare(b.item));
+  const gc=$("gifts"); gc.replaceChildren(...list.map(g=>giftRow(g,true)));
+  if(!list.length) gc.append(el("div",{class:"empty"},
+    state.filter==="ideas" ? "No ideas yet. Open someone's card and tap Add idea." :
+    realGifts().length ? "Nothing here. Try another filter." : "No gifts yet. Tap Add gift to start."));
+  document.querySelectorAll("#filter button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===state.filter)));
+  for(const id of ["addGift","addPerson"]) $(id).hidden=state.readOnly||!state.db;
+  if(profileName) renderProfile();
+}
+
+function giftRow(g, showWho){
+  const r=+g.retail||0, pd=+g.paid||0, cd=+g.card||0;
+  const sub = [];
+  if(showWho) sub.push(el("span",{class:"who"},g.person));
+  if(g.note) sub.push(el("span",{class:"gnote"},g.note));
+  const what = el("div",{class:"what",onclick:()=>openGift(g),role:"button",tabindex:"0",onkeydown:e=>{if(e.key==="Enter")openGift(g);}},
+    el("span",{class:"item"},g.item), ...sub);
+  if(g.idea){
+    return el("div",{class:"gift idea"}, what,
+      el("div",{class:"money num"}, r? el("span",{class:"est"},`~${money(r)}`) : el("span",{})),
+      el("div",{class:"chips"}, el("button",{type:"button",class:"chip got",onclick:()=>gotIt(g)},"Got it")));
+  }
+  return el("div",{class:"gift"}, what,
+    el("div",{class:"money num"}, el("span",{},money(pd)), cd? el("span",{class:"cardamt"},`+${money(cd)} card`) : el("span",{}), r>pd+cd? el("s",{},money(r)) : el("span",{})),
+    el("div",{class:"chips"},
+      el("button",{type:"button",class:"chip bought","aria-pressed":String(!!g.bought),onclick:()=>toggle(g,"bought")},g.bought?"Bought":"Not bought"),
+      el("button",{type:"button",class:"chip wrapped","aria-pressed":String(!!g.wrapped),onclick:()=>toggle(g,"wrapped")},g.wrapped?"Wrapped":"Not wrapped")));
+}
+
+// profile
+function openProfile(name){ profileName=name; renderProfile(); if(!$("profileDlg").open) $("profileDlg").showModal(); }
+function renderProfile(){
+  const p=state.people.find(x=>x.name===profileName);
+  if(!p){ profileName=null; if($("profileDlg").open) $("profileDlg").close(); return; }
+  const s=personStats(p.name), budget=+p.budget||0, left=budget-s.spent, pct=budget?Math.min(100,s.spent/budget*100):0;
+  $("pfHead").className="pf-head "+(p.done?"done":left<=0?"full":pct>=75?"close":"open");
+  $("pfDone").textContent = p.done ? "Move back to shopping" : `Done shopping for ${p.name}`;
+  $("pfDone").classList.toggle("undo",!!p.done);
+  $("pfName").textContent=p.name;
+  const pcard=state.gifts.filter(g=>g.person===p.name&&!g.idea).reduce((t,g)=>t+(+g.card||0),0);
+  $("pfSpent").textContent=`${money(s.spent)} of ${money(budget)}`+(pcard?` (${money(pcard)} gift card)`:"")+(s.count?` · ${money(s.value)} value`:"");
+  $("pfLeft").textContent=left<0?`${money(-left)} over`:left>0?`${money(left)} left`:"Right on budget";
+  $("pfBar").style.width=pct+"%";
+  const mine=state.gifts.filter(g=>g.person===p.name).sort((a,b)=>a.item.localeCompare(b.item));
+  const gifts=mine.filter(g=>!g.idea), ideas=mine.filter(g=>g.idea);
+  const wrapped=gifts.filter(g=>g.wrapped).length;
+  $("pfGiftsH").textContent=gifts.length?`Gifts · ${gifts.length} (${wrapped} wrapped)`:"Gifts";
+  $("pfIdeasH").textContent=ideas.length?`Ideas · ${ideas.length}`:"Ideas";
+  $("pfGifts").replaceChildren(gifts.length? el("div",{class:"pf-list"},...gifts.map(g=>giftRow(g,false))) : el("div",{class:"pf-empty"},"Nothing bought yet."));
+  $("pfIdeas").replaceChildren(ideas.length? el("div",{class:"pf-list"},...ideas.map(g=>giftRow(g,false))) : el("div",{class:"pf-empty"},"No ideas yet. Tap Add idea to jot one down."));
+  for(const id of ["pfAddGift","pfAddIdea","pfEdit","pfDone"]) $(id).hidden=state.readOnly||!state.db;
+}
+$("pfClose").onclick=()=>$("profileDlg").close();
+$("profileDlg").addEventListener("close",()=>{profileName=null;});
+$("profileDlg").addEventListener("click",e=>{ if(e.target===$("profileDlg")) $("profileDlg").close(); });
+$("pfAddGift").onclick=()=>openGift(null,{person:profileName});
+$("pfAddIdea").onclick=()=>openGift(null,{person:profileName,idea:true});
+$("pfDone").onclick=()=>{
+  const p=state.people.find(x=>x.name===profileName); if(!p) return;
+  const done=!p.done;
+  write(()=>state.db.collection("people").doc(p.id).update({done}), done?`${p.name} moved to done`:`${p.name} moved back`);
+  if(done) $("profileDlg").close();
+};
+$("pfEdit").onclick=()=>{ const p=state.people.find(x=>x.name===profileName); if(p) openPerson(p); };
+function gotIt(g){ openGift(g,{convert:true}); }
+
+document.querySelectorAll("#filter button").forEach(b=>b.addEventListener("click",()=>{state.filter=b.dataset.f;render();}));
+
+async function write(fn, okMsg){
+  if(!state.db||state.readOnly) return;
+  try{ await fn(); if(okMsg) toast(okMsg); }
+  catch(e){ if(e&&(e.code==="invalid_argument"||e.code==="permission-denied")){ state.readOnly=true; render(); toast("You can view this list but not change it."); } else toast("Couldn't save. Check your connection and try again."); }
+}
+function toggle(g,key){
+  const patch={[key]:!g[key]}; if(key==="wrapped"&&!g.wrapped&&!g.bought) patch.bought=true;
+  write(()=>state.db.collection("gifts").doc(g.id).update(patch));
+}
+
+// gift editor
+function syncIdeaFields(){
+  const idea=$("gIdea").checked;
+  $("gPaidLbl").hidden=idea; $("gCardLbl").hidden=idea; $("gBoughtLbl").hidden=idea; $("gWrappedLbl").hidden=idea;
+  $("gRetailTxt").textContent=idea?"About how much":"Retail price";
+  $("gRetailLbl").classList.toggle("full",idea);
+}
+$("gIdea").addEventListener("change",syncIdeaFields);
+$("gPeople").addEventListener("change",()=>{
+  const n=$("gPeople").querySelectorAll("input:checked").length;
+  $("gPeopleHint").textContent = n>1 ? `(${n} people · prices are for each one)` : "(tap everyone getting this)";
+});
+function openGift(g, opts={}){
+  if(state.readOnly||!state.db) return;
+  editingGift=g||null; pendingDelete=false; $("gDelete").textContent="Delete";
+  convertingIdea=!!opts.convert;
+  const idea = opts.convert ? false : g ? !!g.idea : !!opts.idea;
+  $("giftDlgTitle").textContent = opts.convert ? "Got it! Add the details" : g ? (g.idea?"Edit idea":"Edit gift") : (idea?"Add idea":"Add gift");
+  $("gDelete").hidden=!g||opts.convert;
+  $("gPerson").replaceChildren(...state.people.map(p=>el("option",{value:p.name},p.name)));
+  $("gItem").value=g?.item||""; $("gPerson").value=g?.person||opts.person||state.people[0]?.name||"";
+  const multi=!g; $("gPersonLbl").hidden=multi; $("gPeopleBox").hidden=!multi; $("gPerson").required=!multi;
+  $("gPeople").replaceChildren(...state.people.map((p,i)=>el("label",{},
+    Object.assign(el("input",{type:"checkbox",id:"gp"+i,value:p.name}),{checked:p.name===opts.person}),
+    el("span",{},p.name))));
+  $("gRetail").value=g?.retail??""; $("gPaid").value=g?.paid??""; $("gCard").value=g?.card||"";
+  $("gNote").value=g?.note||"";
+  $("gIdea").checked=idea;
+  $("gBought").checked=opts.convert?true:!!g?.bought; $("gWrapped").checked=!!g?.wrapped;
+  syncIdeaFields(); $("gPeopleHint").textContent="(tap everyone getting this)";
+  $("giftDlg").showModal(); if(opts.convert) $("gPaid").focus(); else $("gItem").focus();
+}
+$("addGift").onclick=()=>{ if(!state.people.length){toast("Add a person first.");return;} openGift(null); };
+$("gCancel").onclick=()=>$("giftDlg").close();
+$("giftForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const data={item:$("gItem").value.trim(),person:$("gPerson").value,
+    retail:$("gRetail").value===""?0:+$("gRetail").value, paid:$("gPaid").value===""?0:+$("gPaid").value, card:$("gCard").value===""?0:+$("gCard").value,
+    bought:$("gBought").checked, wrapped:$("gWrapped").checked,
+    idea:$("gIdea").checked, note:$("gNote").value.trim()};
+  if(data.idea){ data.paid=0; data.card=0; data.bought=false; data.wrapped=false; }
+  if(!data.item) return;
+  const col=state.db.collection("gifts");
+  if(!editingGift){
+    const names=[...$("gPeople").querySelectorAll("input:checked")].map(i=>i.value);
+    if(!names.length){ toast("Pick at least one person."); return; }
+    $("giftDlg").close();
+    const what=data.idea?"Idea":"Gift";
+    write(async()=>{ for(const [i,n] of names.entries()) await col.add({...data,person:n,created:Date.now()+i}); },
+      names.length>1?`${what} added for ${names.length} people`:`${what} added`);
+    return;
+  }
+  $("giftDlg").close();
+  write(()=> editingGift? col.doc(editingGift.id).set({...data,created:editingGift.created||Date.now()}) : col.add({...data,created:Date.now()}), convertingIdea?"Moved to gifts":editingGift?(data.idea?"Idea saved":"Gift saved"):(data.idea?"Idea added":"Gift added"));
+});
+$("gDelete").onclick=()=>{
+  if(!pendingDelete){ pendingDelete=true; $("gDelete").textContent="Tap again to delete"; return; }
+  $("giftDlg").close(); const id=editingGift.id;
+  write(()=>state.db.collection("gifts").doc(id).delete(),"Gift deleted");
+};
+
+// person editor
+function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"person"; }
+function openPerson(p){
+  if(state.readOnly||!state.db) return;
+  editingPerson=p||null; pendingDelete=false; $("pDelete").textContent="Remove";
+  $("personDlgTitle").textContent=p?`Edit ${p.name}`:"Add person"; $("pDelete").hidden=!p;
+  $("pName").value=p?.name||""; $("pBudget").value=p?.budget??50; $("pName").disabled=!!p;
+  const cnt=p?personStats(p.name).all:0; $("pDeleteNote").hidden=!cnt;
+  $("pDeleteNote").textContent=cnt?`Removing ${p.name} also deletes their ${cnt} gift${cnt===1?"":"s"} and idea${cnt===1?"":"s"}.`:"";
+  $("personDlg").showModal();
+}
+$("addPerson").onclick=()=>openPerson(null);
+$("pCancel").onclick=()=>$("personDlg").close();
+$("personForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=editingPerson?editingPerson.name:$("pName").value.trim(), budget=+$("pBudget").value||0;
+  if(!name) return;
+  if(!editingPerson && state.people.some(p=>p.name.toLowerCase()===name.toLowerCase())){ toast(`${name} is already on the list.`); return; }
+  $("personDlg").close();
+  const ref=state.db.collection("people").doc(editingPerson?editingPerson.id:slug(name));
+  write(()=>ref.set({name,budget}), editingPerson?"Budget saved":`${name} added`);
+});
+$("pDelete").onclick=async()=>{
+  if(!pendingDelete){ pendingDelete=true; $("pDelete").textContent="Tap again to remove"; return; }
+  $("personDlg").close(); const p=editingPerson;
+  await write(async()=>{
+    for(const g of state.gifts.filter(x=>x.person===p.name)) await state.db.collection("gifts").doc(g.id).delete();
+    await state.db.collection("people").doc(p.id).delete();
+  }, `${p.name} removed`);
+  if(state.focus===p.name){state.focus=null;render();}
+};
+
+// falling snow
+(function(){
+  const c=$("snow"), x=c.getContext("2d"); let W,H,flakes=[];
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){ W=c.width=innerWidth*devicePixelRatio; H=c.height=innerHeight*devicePixelRatio;
+    flakes=Array.from({length:Math.min(90,Math.round(innerWidth/9))},()=>({x:Math.random()*W,y:Math.random()*H,r:(1+Math.random()*2.6)*devicePixelRatio,s:.3+Math.random()*.9,d:Math.random()*6})); }
+  function draw(){ x.clearRect(0,0,W,H); x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--snow");
+    for(const f of flakes){ x.beginPath(); x.arc(f.x,f.y,f.r,0,7); x.fill(); } }
+  function tick(t){ for(const f of flakes){ f.y+=f.s*devicePixelRatio; f.x+=Math.sin(t/1600+f.d)*.35*devicePixelRatio; if(f.y>H+5){f.y=-5;f.x=Math.random()*W;} } draw(); requestAnimationFrame(tick); }
+  size(); addEventListener("resize",size); if(still) draw(); else requestAnimationFrame(tick);
+})();
+
+// ---- Supabase setup: paste your Project URL and publishable (anon) key ----
+const SUPABASE_URL = "https://ojgakvxanvepvkjfugle.supabase.co";
+const SUPABASE_KEY = "sb_publishable_evfb0o-KF2u7NYsQ4pqAKQ_4ctIJaFr";
+
+// Small adapter so the page can read and write tables with simple calls
+function makeStore(client){
+  const listeners = {};
+  async function refresh(table){
+    const { data, error } = await client.from(table).select("*");
+    if(error) throw error;
+    (listeners[table]||[]).forEach(fn => fn(data));
+  }
+  async function run(q, table){
+    const { error } = await q;
+    if(error){ const e=new Error(error.message); e.code = error.code==="42501" ? "permission-denied" : error.code; throw e; }
+    await refresh(table);
+  }
+  return {
+    collection(table){
+      return {
+        doc(id){ return {
+          id,
+          set: d => run(client.from(table).upsert({ id, ...d }), table),
+          update: d => run(client.from(table).update(d).eq("id", id), table),
+          delete: () => run(client.from(table).delete().eq("id", id), table)
+        }; },
+        add: d => run(client.from(table).insert(d), table),
+        onSnapshot(next, fail){
+          (listeners[table] ||= []).push(rows => next({ docs: rows.map(r => ({ id: r.id, data: () => { const { id, ...rest } = r; return rest; } })) }));
+          client.channel("live-" + table)
+            .on("postgres_changes", { event: "*", schema: "public", table }, () => refresh(table).catch(fail))
+            .subscribe();
+          refresh(table).catch(fail);
+        }
+      };
+    }
+  };
+}
+
+// Last year's people, offered as a one-time starting point when the list is empty
+const STARTER_PEOPLE = [["Ant",50],["Blake",50],["Dana",32],["Debbie",50],["Dustin",50],["Embrie",120],["Emily",50],["JPK",50],["Talan",80],["Tracie",50]];
+
+function offerStarter(){
+  if(state.people.length || !state.db) return;
+  const pc=$("people");
+  pc.append(el("button",{type:"button",class:"btn ghost",onclick:()=>write(async()=>{
+    for(const [name,budget] of STARTER_PEOPLE) await state.db.collection("people").doc(slug(name)).set({name,budget});
+  },"Last year's people added")},"Start with last year's people"));
+}
+
+render();
+(function(){
+  if(SUPABASE_URL.startsWith("PASTE")){
+    $("gifts").replaceChildren(el("div",{class:"empty"},"Add your Supabase URL and key to index.html to connect the list."));
+    return;
+  }
+  const db = makeStore(supabase.createClient(SUPABASE_URL, SUPABASE_KEY));
+  state.db = db;
+  const fail = () => { $("status").textContent = "The list stopped syncing. Reload the page to reconnect."; };
+  let peopleLoaded=false;
+  db.collection("people").onSnapshot(s=>{ peopleLoaded=true; state.people=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name)); render(); offerStarter(); }, fail);
+  db.collection("gifts").onSnapshot(s=>{ state.gifts=s.docs.map(d=>({id:d.id,...d.data()})); render(); if(peopleLoaded) offerStarter(); }, fail);
+})();
+</script>
+</body>
+</html>
