@@ -269,7 +269,9 @@ function render(){
   $("days").textContent = days===0 ? "Merry Christmas!" : `${plural(days,"day")} to go.`;
   $("summary").textContent = !state.loaded ? "Loading your list…" :
     !gifts.length ? "Nothing on the list yet. Add your first gift below." :
-    (toBuy||toWrap) ? `You still have ${plural(toBuy,"gift")} to buy and ${toWrap} to wrap.` : "Everything is bought and wrapped. Nice work.";
+    (toBuy&&toWrap) ? `You still have ${plural(toBuy,"gift")} to buy and ${toWrap} to wrap.` :
+    toBuy ? `You still have ${plural(toBuy,"gift")} to buy.` :
+    toWrap ? `Everything is bought. ${plural(toWrap,"gift")} left to wrap.` : "Everything is bought and wrapped. Nice work.";
   const scoped = gifts.filter(g=>!state.person||g.person===state.person);
   const maxC = Math.max(1,...ORDER.map(st=>nStage(st,scoped)));
   $("stages").replaceChildren(...ORDER.map(st=>{ const c=nStage(st,scoped);
