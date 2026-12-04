@@ -76,6 +76,8 @@ h2{font-family:var(--display);font-size:20px}
 .meter{display:block;width:100%;height:6px;border-radius:99px;background:#e4dfd3;overflow:hidden}
 .meter i{display:block;height:100%;background:#2f7d5b}
 .meter i.close{background:var(--amber)} .meter i.over{background:var(--berry)}
+.pick:hover{border-color:#b9b19f}
+.pick .go{display:flex;justify-content:space-between;align-items:center;width:100%}
 .icon-btn{width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--field);background:var(--surface);color:#3c4a43;flex:none}
 
 /* quick add */
@@ -108,6 +110,23 @@ input[type=text],input[type=number],select{min-height:44px;padding:0 12px;border
 .fwd{flex:1;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;border:0;background:var(--spruce);color:#fff;font-weight:700}
 .fwd.from-idea{background:var(--ink)} .fwd.from-tobuy{background:var(--berry)}
 .done-pill{flex:1;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;background:#dcefe4;color:var(--spruce);font-weight:700}
+
+/* profile */
+#profileDlg{width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 32px);padding:0;overflow:auto;background:var(--bg)}
+.pf-head{position:sticky;top:0;z-index:1;color:#f7f5f0;background:var(--pine);padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.pf-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pf-head h2{font-family:var(--script);font-size:44px;line-height:1;color:#fff7ef}
+.pf-x{width:44px;height:44px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.pf-money{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:#d6e4dc}
+.pf-money b{color:#fff}
+.pf-head .meter{background:rgba(255,255,255,.18)}
+.pf-body{padding:16px 18px 20px;display:flex;flex-direction:column;gap:18px}
+.pf-sec{display:flex;flex-direction:column;gap:8px}
+.pf-sec h3{display:flex;align-items:center;gap:8px;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:#3c4a43}
+.pf-sec h3::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c);outline:1px solid rgba(19,32,26,.25)}
+.pf-quick{display:flex;flex-wrap:wrap;gap:8px}
+.pf-quick input{flex:1 1 100%}
+.pf-quick .btn{flex:1}
 
 /* dialogs */
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px;width:min(460px,calc(100vw - 24px))}
@@ -212,11 +231,30 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
   </form>
 </dialog>
 
+<dialog id="profileDlg" aria-labelledby="pfName">
+  <div class="pf-head">
+    <div class="pf-top"><h2 id="pfName"></h2>
+      <button type="button" class="pf-x" id="pfClose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="pf-money num"><span id="pfSpent"></span><b id="pfLeft"></b></div>
+    <span class="meter"><i id="pfBar"></i></span>
+  </div>
+  <div class="pf-body">
+    <form class="pf-quick" id="pfQuick">
+      <input type="text" id="pfItem" maxlength="80" placeholder="Add a gift for them…" autocomplete="off" aria-label="Gift">
+      <button type="button" class="btn dashed" id="pfIdea">Save as idea</button>
+      <button type="submit" class="btn primary">Add to buy</button>
+    </form>
+    <div id="pfStages" style="display:flex;flex-direction:column;gap:18px"></div>
+    <button type="button" class="btn" id="pfEdit">Edit budget or remove</button>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 
 <script>
 const $ = id => document.getElementById(id);
-const state = { people: [], gifts: [], person: null, stage: null, db: null, readOnly: false, loaded: false };
+const state = { people: [], gifts: [], profile: null, stage: null, db: null, readOnly: false, loaded: false };
 let editingGift = null, editingPerson = null, pendingDelete = false;
 
 const ORDER = ["idea","tobuy","bought","wrapped"];
@@ -272,7 +310,7 @@ function render(){
     (toBuy&&toWrap) ? `You still have ${plural(toBuy,"gift")} to buy and ${toWrap} to wrap.` :
     toBuy ? `You still have ${plural(toBuy,"gift")} to buy.` :
     toWrap ? `Everything is bought. ${plural(toWrap,"gift")} left to wrap.` : "Everything is bought and wrapped. Nice work.";
-  const scoped = gifts.filter(g=>!state.person||g.person===state.person);
+  const scoped = gifts;
   const maxC = Math.max(1,...ORDER.map(st=>nStage(st,scoped)));
   $("stages").replaceChildren(...ORDER.map(st=>{ const c=nStage(st,scoped);
     return el("button",{type:"button",class:"stage","aria-pressed":String(state.stage===st),style:`--c:${STAGES[st].color};--grow:${Math.max(1,c)}`,
@@ -291,15 +329,12 @@ function render(){
     const tb=nStage("tobuy",mine), tw=nStage("bought",mine), ideas=nStage("idea",mine);
     const done=!all&&mine.length>0&&!tb&&!tw&&!ideas;
     const sub = done ? "All wrapped. Done!" : [tb&&`${tb} to buy`, tw&&`${tw} to wrap`, (!tb&&!tw)&&(mine.length?plural(mine.length,"gift"):"No gifts yet")].filter(Boolean).join(" · ");
-    const sel = all ? !state.person : state.person===p.name;
-    const pick=el("button",{type:"button",class:"pick","aria-pressed":String(sel),onclick:()=>{ state.person=all?null:p.name; if(!all) $("qFor").value=p.name; render(); }},
-      el("span",{class:"top"}, el("span",{class:"nm"},all?"Everyone":p.name), el("span",{class:"left num"+(left<0?" over":"")},left<0?`${money(-left)} over`:`${money(left)} left`)),
+    return el("button",{type:"button",class:"pick","aria-haspopup":"dialog",onclick:()=>openProfile(p.name)},
+      el("span",{class:"top"}, el("span",{class:"nm"},p.name), el("span",{class:"left num"+(left<0?" over":"")},left<0?`${money(-left)} over`:`${money(left)} left`)),
       el("span",{class:"meter"},el("i",{class:left<0?"over":pct>=75?"close":null,style:`width:${pct}%`})),
-      el("span",{class:"sub"},sub));
-    return el("div",{class:"person"}, pick,
-      (!all&&canEdit()) ? el("button",{type:"button",class:"icon-btn","aria-label":`Edit ${p.name}`,onclick:()=>openPerson(p)},svg("M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4",18,2)) : null);
+      el("span",{class:"go"}, el("span",{class:"sub"},sub), svg("M9 6l6 6-6 6",16,2.2)));
   };
-  if(state.people.length) rows.push(personRow(null), ...state.people.map(personRow));
+  if(state.people.length) rows.push(...state.people.map(personRow));
   else if(state.loaded){
     rows.push(el("p",{class:"note"},"No one on the list yet."));
     if(canEdit()) rows.push(el("button",{type:"button",class:"btn",onclick:()=>write(async()=>{
@@ -313,11 +348,11 @@ function render(){
   $("quick").hidden=!canEdit()||!state.people.length;
   const keep=$("qFor").value;
   $("qFor").replaceChildren(...state.people.map(p=>el("option",{value:p.name},p.name)));
-  $("qFor").value = state.person || (state.people.some(p=>p.name===keep)?keep:state.people[0]?.name||"");
+  $("qFor").value = state.people.some(p=>p.name===keep)?keep:state.people[0]?.name||"";
 
   // board
-  $("boardTitle").textContent=(state.person?`${state.person}’s gifts`:"All gifts")+(state.stage?` · ${STAGES[state.stage].title}`:"");
-  $("clearFilters").hidden=!(state.person||state.stage);
+  $("boardTitle").textContent="All gifts"+(state.stage?` · ${STAGES[state.stage].title}`:"");
+  $("clearFilters").hidden=!state.stage;
   $("cols").replaceChildren(...ORDER.filter(st=>!state.stage||state.stage===st).map(st=>{
     const list=scoped.filter(g=>stageOf(g)===st).sort((a,b)=>a.person.localeCompare(b.person)||a.item.localeCompare(b.item));
     return el("div",{class:"col",style:`--c:${STAGES[st].color}`},
@@ -325,16 +360,49 @@ function render(){
       ...(list.length ? list.map(card) : [el("p",{class:"empty"},
         !state.loaded?"Loading…":!state.people.length?"Add a person first, then add their gifts.":STAGES[st].empty)]));
   }));
+  if(state.profile) renderProfile();
 }
 
-function card(g){
+// profile
+function openProfile(name){ state.profile=name; renderProfile(); if(!$("profileDlg").open) $("profileDlg").showModal(); }
+function renderProfile(){
+  const p=state.people.find(x=>x.name===state.profile);
+  if(!p){ state.profile=null; if($("profileDlg").open) $("profileDlg").close(); return; }
+  const mine=state.gifts.filter(g=>g.person===p.name), b=+p.budget||0;
+  const sp=mine.filter(counts).reduce((s,g)=>s+covered(g),0), left=b-sp, pct=b?Math.min(100,sp/b*100):0;
+  const cards=mine.filter(counts).reduce((s,g)=>s+(+g.card||0),0);
+  $("pfName").textContent=p.name;
+  $("pfSpent").textContent=`${money(sp)} of ${money(b)} spent`+(cards?` (${money(cards)} gift card)`:"");
+  $("pfLeft").textContent=left<0?`${money(-left)} over`:`${money(left)} left`;
+  $("pfBar").className=left<0?"over":pct>=75?"close":""; $("pfBar").style.width=pct+"%";
+  const secs=ORDER.map(st=>{ const list=mine.filter(g=>stageOf(g)===st).sort((a,c)=>a.item.localeCompare(c.item));
+    return list.length ? el("div",{class:"pf-sec",style:`--c:${STAGES[st].color}`}, el("h3",{},`${STAGES[st].title} · ${list.length}`), ...list.map(g=>card(g,false))) : null; }).filter(Boolean);
+  $("pfStages").replaceChildren(...(secs.length?secs:[el("p",{class:"empty"},`Nothing for ${p.name} yet. Add a gift or an idea above.`)]));
+  $("pfQuick").hidden=!canEdit(); $("pfEdit").hidden=!canEdit();
+}
+$("pfClose").onclick=()=>$("profileDlg").close();
+$("profileDlg").addEventListener("close",()=>{ state.profile=null; });
+$("profileDlg").addEventListener("click",e=>{ if(e.target===$("profileDlg")) $("profileDlg").close(); });
+$("pfEdit").onclick=()=>{ const p=state.people.find(x=>x.name===state.profile); if(p) openPerson(p); };
+function profileAdd(stage){
+  const item=$("pfItem").value.trim(), person=state.profile;
+  if(!item){ $("pfItem").focus(); return; }
+  $("pfItem").value="";
+  write(()=>state.db.collection("gifts").add({item,person,retail:0,paid:0,card:0,note:"",...flagsFor(stage),created:Date.now()}),
+    stage==="idea"?"Idea saved":"Added to their list");
+  $("pfItem").focus();
+}
+$("pfQuick").addEventListener("submit",e=>{ e.preventDefault(); profileAdd("tobuy"); });
+$("pfIdea").onclick=()=>profileAdd("idea");
+
+function card(g, showWho=true){
   const st=stageOf(g), i=ORDER.indexOf(st), r=+g.retail||0, cv=covered(g), cd=+g.card||0;
   let price;
   if(st==="idea") price = r ? el("span",{class:"price num"},`~${money(r)}`) : null;
   else if(cv) price = el("span",{class:"price num"}, money(+g.paid||0), cd?el("small",{class:"card-amt"},`+${money(cd)} card`):null, r>cv?el("s",{},money(r)):null);
   else if(r) price = el("span",{class:"price num"}, money(r), el("small",{},"est."));
   const open=el("button",{type:"button",class:"open","aria-label":`Edit ${g.item} for ${g.person}`,disabled:!canEdit(),onclick:()=>openGift(g)},
-    el("span",{class:"item"},g.item), el("span",{class:"who"},g.person), g.note?el("span",{class:"gnote"},g.note):null);
+    el("span",{class:"item"},g.item), showWho?el("span",{class:"who"},g.person):null, g.note?el("span",{class:"gnote"},g.note):null);
   let acts=null;
   if(st==="wrapped") acts=el("div",{class:"acts"},
     canEdit()?backBtn(g,i):null,
@@ -352,7 +420,7 @@ function advance(g){
   setStage(g,next, next==="wrapped"?`${g.item} is under the tree`:null);
 }
 
-document.querySelectorAll("#clearFilters").forEach(b=>b.onclick=()=>{ state.person=null; state.stage=null; render(); });
+$("clearFilters").onclick=()=>{ state.stage=null; render(); };
 
 async function write(fn, okMsg){
   if(!canEdit()) return;
@@ -436,7 +504,6 @@ $("pDelete").onclick=async()=>{
     for(const g of state.gifts.filter(x=>x.person===p.name)) await state.db.collection("gifts").doc(g.id).delete();
     await state.db.collection("people").doc(p.id).delete();
   }, `${p.name} removed`);
-  if(state.person===p.name){ state.person=null; render(); }
 };
 
 // ---- Supabase setup: paste your Project URL and publishable (anon) key ----
