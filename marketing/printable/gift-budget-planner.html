@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas Gift Budget Planner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap">
+<style>
+/* Two US-letter pages: 1) budget overview by person, 2) gift tracker with idea/bought/wrapped boxes */
+@page{size:letter;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Figtree",sans-serif;color:#13201a;font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:8.5in;height:11in;padding:.45in .5in .4in;display:flex;flex-direction:column;gap:12pt;page-break-after:always;position:relative}
+.page:last-child{page-break-after:auto}
+.stripe{position:absolute;left:0;right:0;height:9pt;background:repeating-linear-gradient(-45deg,#fff7ef 0 8pt,#c8102e 8pt 16pt,#fff7ef 16pt 24pt,#1d7a4c 24pt 32pt)}
+.stripe.top{top:0}.stripe.bottom{bottom:0}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16pt;padding-top:8pt}
+h1{margin:0;font-family:"Mountains of Christmas",cursive;font-size:38pt;line-height:1;color:#123d2e}
+.sub{margin:4pt 0 0;color:#5d6b63;font-size:10.5pt}
+.year{display:flex;flex-direction:column;align-items:flex-end;gap:3pt;font-size:9pt;color:#5d6b63;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.year span{display:block;width:1.3in;border-bottom:1pt solid #13201a;height:16pt}
+.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10pt}
+.box{border:1.2pt solid #123d2e;border-radius:8pt;padding:7pt 10pt;height:.68in;display:flex;flex-direction:column;justify-content:space-between}
+.box b{font-family:"Bricolage Grotesque",sans-serif;font-size:9pt;text-transform:uppercase;letter-spacing:.08em;color:#123d2e}
+.box i{font-style:normal;font-size:15pt;color:#a9a294}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-family:"Bricolage Grotesque",sans-serif;font-size:8.5pt;text-transform:uppercase;letter-spacing:.07em;text-align:left;color:#fff;background:#123d2e;padding:5pt 6pt}
+th:first-child{border-radius:6pt 0 0 0}th:last-child{border-radius:0 6pt 0 0}
+td{border-bottom:.8pt solid #d8d1c2;height:.335in;padding:0 6pt}
+tr:nth-child(even) td{background:#faf8f4}
+td.c{text-align:center}
+.cb{display:inline-block;width:11pt;height:11pt;border:1.2pt solid #123d2e;border-radius:2.5pt;vertical-align:middle}
+.legend{display:flex;gap:16pt;font-size:9pt;color:#5d6b63;align-items:center}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10pt;font-size:9pt;color:#3c4a43}
+.tips div{background:#f3efe6;border-radius:8pt;padding:8pt 10pt}
+.tips b{display:block;font-family:"Bricolage Grotesque",sans-serif;color:#b3222b;font-size:9.5pt;margin-bottom:2pt}
+footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:8.5pt;color:#5d6b63;padding-bottom:6pt}
+footer strong{color:#123d2e;font-family:"Bricolage Grotesque",sans-serif}
+.star{display:inline-flex;align-items:center;gap:4pt}
+</style>
+</head>
+<body>
+
+<section class="page">
+  <div class="stripe top"></div>
+  <header>
+    <div>
+      <h1>Christmas Gift Budget</h1>
+      <p class="sub">Everyone on your list, what you'll spend, and what's left.</p>
+    </div>
+    <div class="year">Christmas<span></span></div>
+  </header>
+
+  <div class="totals">
+    <div class="box"><b>Total budget</b><i>$</i></div>
+    <div class="box"><b>Total spent</b><i>$</i></div>
+    <div class="box"><b>Left to spend</b><i>$</i></div>
+  </div>
+
+  <table>
+    <colgroup><col style="width:30%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:12.5%"><col style="width:12.5%"></colgroup>
+    <thead><tr><th>Person</th><th>Budget</th><th>Spent</th><th>Left</th><th style="text-align:center">All bought</th><th style="text-align:center">All wrapped</th></tr></thead>
+    <tbody id="people"></tbody>
+  </table>
+
+  <div class="tips">
+    <div><b>Set budgets first</b>Decide each person's amount before you shop, then stick to it.</div>
+    <div><b>Count gift cards</b>Track sale prices and gift cards so you know what you really spent.</div>
+    <div><b>Wrap as you go</b>Wrap gifts the week you buy them, not all on Christmas Eve.</div>
+  </div>
+
+  <footer>
+    <span class="star"><svg width="11" height="11" viewBox="0 0 24 24" fill="#e2ad2c" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg> Prefer it on your phone? <strong>Under the Tree</strong> does the math for you: [YOUR WEBSITE]</span>
+    <span>Page 1 of 2</span>
+  </footer>
+  <div class="stripe bottom"></div>
+</section>
+
+<section class="page">
+  <div class="stripe top"></div>
+  <header>
+    <div>
+      <h1>Gift Tracker</h1>
+      <p class="sub">Every gift, from idea to under the tree.</p>
+    </div>
+  </header>
+
+  <table>
+    <colgroup><col style="width:17%"><col style="width:29%"><col style="width:21%"><col style="width:11%"><col style="width:11%"><col style="width:11%"></colgroup>
+    <thead><tr><th>For</th><th>Gift</th><th>Where to buy</th><th>Price</th><th style="text-align:center">Bought</th><th style="text-align:center">Wrapped</th></tr></thead>
+    <tbody id="gifts"></tbody>
+  </table>
+
+  <footer>
+    <span class="star"><svg width="11" height="11" viewBox="0 0 24 24" fill="#e2ad2c" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg> Made with love by <strong>Under the Tree</strong> · [YOUR WEBSITE]</span>
+    <span>Page 2 of 2</span>
+  </footer>
+  <div class="stripe bottom"></div>
+</section>
+
+<script>
+document.getElementById("people").innerHTML = '<tr><td></td><td>$</td><td>$</td><td>$</td><td class="c"><span class="cb"></span></td><td class="c"><span class="cb"></span></td></tr>'.repeat(18);
+document.getElementById("gifts").innerHTML = '<tr><td></td><td></td><td></td><td>$</td><td class="c"><span class="cb"></span></td><td class="c"><span class="cb"></span></td></tr>'.repeat(25);
+</script>
+</body>
+</html>

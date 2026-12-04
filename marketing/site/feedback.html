@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How did Christmas go? · Gift tracker feedback</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: short evergreen header, then one card of questions, then a thank-you state */
+:root{--bg:#f7f5f0;--ink:#13201a;--muted:#5d6b63;--line:#e2ddd2;--field:#cfc8b8;--pine:#123d2e;--spruce:#1b4d3a;--berry:#b3222b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Figtree",system-ui,sans-serif;font-size:17px;line-height:1.5}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2f7d5b;outline-offset:2px}
+header{background:var(--pine);color:#f7f5f0}
+header .inner{padding-top:32px;padding-bottom:32px;display:flex;flex-direction:column;gap:8px}
+.inner{max-width:640px;margin:0 auto;padding-left:20px;padding-right:20px}
+h1{font-family:"Mountains of Christmas","Bricolage Grotesque",cursive;font-size:clamp(40px,8vw,56px);line-height:1.05;color:#fff7ef}
+header p{color:#d6e4dc}
+.stripe{height:12px;background:repeating-linear-gradient(-45deg,#fff7ef 0 10px,#c8102e 10px 20px,#fff7ef 20px 30px,#1d7a4c 30px 40px)}
+form,.thanks{margin:28px auto 48px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:26px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+legend,.q{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;font-size:19px;line-height:1.3;padding:0;margin-bottom:4px}
+.hint{font-size:14px;color:var(--muted);margin-top:-4px}
+label.q{display:flex;flex-direction:column;gap:8px}
+textarea,input[type=text],input[type=number]{width:100%;min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--field);background:var(--bg);color:var(--ink);font-size:16px;font-family:inherit;font-weight:400}
+textarea{min-height:96px;resize:vertical}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative}
+.opts input{position:absolute;opacity:0;width:1px;height:1px}
+.opts span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--field);background:var(--bg);cursor:pointer;font-size:16px}
+.opts input:checked+span{background:var(--spruce);border-color:var(--spruce);color:#fff;font-weight:600}
+.opts input:focus-visible+span{outline:3px solid #2f7d5b;outline-offset:2px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:16px}
+.check input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--spruce)}
+button[type=submit]{min-height:52px;border-radius:10px;border:0;background:var(--berry);color:#fff;font-weight:700;font-size:17px;cursor:pointer}
+button:disabled{opacity:.7}
+.msg{font-weight:600;color:var(--berry);min-height:1.5em}
+.thanks{text-align:center;align-items:center}
+.thanks h2{font-family:"Mountains of Christmas","Bricolage Grotesque",cursive;font-size:44px;color:var(--berry)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <h1>How did Christmas go?</h1>
+    <p>Thanks for trying the gift tracker this year! Five quick questions, about 2 minutes. Honest answers help most.</p>
+  </div>
+  <div class="stripe" aria-hidden="true"></div>
+</header>
+
+<main class="inner">
+  <form id="fb">
+    <label class="q">Your first name <span class="hint">(optional)</span>
+      <input type="text" name="name" maxlength="60" autocomplete="given-name">
+    </label>
+
+    <fieldset>
+      <legend>How much did you use it this season?</legend>
+      <div class="opts">
+        <label><input type="radio" name="usage" value="whole season" required><span>All season</span></label>
+        <label><input type="radio" name="usage" value="a few times"><span>A few times</span></label>
+        <label><input type="radio" name="usage" value="tried it once"><span>Tried it once</span></label>
+      </div>
+    </fieldset>
+
+    <label class="q">What did you like most?
+      <textarea name="loved" maxlength="1000" placeholder="e.g. seeing what's left to buy, the budgets…"></textarea>
+    </label>
+
+    <label class="q">What was annoying, confusing or missing?
+      <textarea name="annoying" maxlength="1000" placeholder="Anything at all, big or small"></textarea>
+    </label>
+
+    <fieldset>
+      <legend>Would you pay $7 for a whole Christmas season of it next year?</legend>
+      <p class="hint">Including sharing your list with a partner or family member.</p>
+      <div class="opts">
+        <label><input type="radio" name="would_pay" value="yes" required><span>Yes</span></label>
+        <label><input type="radio" name="would_pay" value="maybe"><span>Maybe</span></label>
+        <label><input type="radio" name="would_pay" value="no"><span>No</span></label>
+      </div>
+    </fieldset>
+
+    <label class="q">What would make it a definite yes?
+      <textarea name="definite_yes" maxlength="1000" placeholder="A feature, a lower price, anything"></textarea>
+    </label>
+
+    <label class="check"><input type="checkbox" name="can_quote"> You can quote what I wrote (first name only) on the website.</label>
+
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <button type="submit" id="send">Send feedback</button>
+  </form>
+
+  <div class="thanks" id="thanks" hidden>
+    <h2>Thank you!</h2>
+    <p>This really helps. Merry Christmas! 🎄</p>
+  </div>
+</main>
+
+<script>
+// ---- Supabase: same project as the app. Run marketing/waitlist-and-feedback.sql first. ----
+const SUPABASE_URL = "https://ojgakvxanvepvkjfugle.supabase.co";
+const SUPABASE_KEY = "sb_publishable_evfb0o-KF2u7NYsQ4pqAKQ_4ctIJaFr";
+const db = window.supabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const form = document.getElementById("fb"), msg = document.getElementById("msg"), btn = document.getElementById("send");
+
+form.addEventListener("submit", async e=>{
+  e.preventDefault();
+  if(!db){ msg.textContent = "Couldn't connect. Please try again later."; return; }
+  const f = new FormData(form);
+  const row = {
+    name: (f.get("name")||"").trim() || null,
+    usage: f.get("usage"), would_pay: f.get("would_pay"),
+    loved: (f.get("loved")||"").trim() || null,
+    annoying: (f.get("annoying")||"").trim() || null,
+    definite_yes: (f.get("definite_yes")||"").trim() || null,
+    can_quote: f.get("can_quote") === "on"
+  };
+  btn.disabled = true; msg.textContent = "Sending…";
+  const { error } = await db.from("feedback").insert(row);
+  btn.disabled = false;
+  if(error){ msg.textContent = "Something went wrong. Please try again."; return; }
+  form.hidden = true; document.getElementById("thanks").hidden = false; window.scrollTo(0,0);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Under the Tree · The Christmas gift planner</title>
+<meta name="description" content="Every gift, every person, every dollar, from idea to under the tree. The Christmas gift planner for the person who does all the gifts.">
+<meta property="og:title" content="Under the Tree · The Christmas gift planner">
+<meta property="og:description" content="Every gift, every person, every dollar, from idea to under the tree.">
+<meta property="og:image" content="app-phone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: evergreen hero (promise + waitlist + phone screenshot), three benefits, how it works in four stages, a second sign-up, footer */
+:root{--bg:#f7f5f0;--ink:#13201a;--muted:#5d6b63;--line:#e2ddd2;--pine:#123d2e;--pine-deep:#0a2a1f;--spruce:#1b4d3a;--berry:#b3222b;--gold:#efbd4a;
+  --script:"Mountains of Christmas","Bricolage Grotesque",cursive;--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+h1,h2,h3,p{margin:0}
+img{max-width:100%;display:block}
+[hidden]{display:none!important}
+a{color:var(--spruce)}
+.inner{max-width:1120px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7d5b;outline-offset:2px}
+
+/* hero */
+.hero{background:var(--pine);color:#f7f5f0;position:relative;overflow:hidden}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .inner{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:40px;padding-top:28px;padding-bottom:0}
+.brand{flex:1 1 100%;display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:19px}
+.copy{flex:1 1 420px;display:flex;flex-direction:column;gap:20px;padding-bottom:56px}
+.copy h1{font-family:var(--script);font-weight:700;font-size:clamp(46px,7vw,78px);line-height:1.02;color:#fff7ef;text-shadow:0 2px 0 var(--pine-deep)}
+.copy .lede{font-size:20px;color:#d6e4dc;max-width:34ch}
+.shot{flex:0 1 320px;min-width:0;margin:0 auto;align-self:flex-end}
+.shot img{width:100%;height:auto;aspect-ratio:9/13;object-fit:cover;object-position:top;border-radius:28px 28px 0 0;border:8px solid #0a2a1f;border-bottom:0;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.stripe{height:12px;background:repeating-linear-gradient(-45deg,#fff7ef 0 10px,#c8102e 10px 20px,#fff7ef 20px 30px,#1d7a4c 30px 40px)}
+
+/* waitlist form */
+.join{display:flex;flex-wrap:wrap;gap:8px;max-width:480px}
+.join input{flex:1 1 220px;min-height:52px;padding:0 16px;border-radius:10px;border:1px solid #cfc8b8;background:#fff;color:var(--ink);font-size:17px}
+.join button{flex:0 0 auto;min-height:52px;padding:0 22px;border-radius:10px;border:0;background:var(--berry);color:#fff;font-weight:700;cursor:pointer}
+.join button:disabled{opacity:.7;cursor:default}
+.fine{font-size:14px;opacity:.85}
+.msg{font-size:15px;font-weight:600;min-height:1.5em}
+.hero .msg{color:#fff7ef}
+
+/* sections */
+section{padding:72px 0}
+.kicker{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--berry)}
+h2{font-family:var(--display);font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-.01em;margin-top:8px;max-width:22ch}
+.benefits{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:36px}
+.benefit{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.benefit h3{font-family:var(--display);font-size:21px}
+.benefit p{color:var(--muted)}
+.icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#e3efe8;color:var(--spruce)}
+
+.how{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.how .inner{display:flex;flex-wrap:wrap;gap:48px;align-items:center}
+.how .text{flex:1 1 420px;display:flex;flex-direction:column;gap:20px}
+.steps{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.steps li{display:flex;gap:14px;align-items:flex-start}
+.steps b{flex:none;display:inline-grid;place-items:center;min-width:96px;padding:6px 10px;border-radius:8px;font-size:14px;color:var(--ink)}
+.steps span{color:var(--muted);padding-top:4px}
+.how .pics{flex:1 1 420px;min-width:0;display:flex;gap:16px;justify-content:center;align-items:flex-start}
+.how .pics img{height:auto;aspect-ratio:9/14;object-fit:cover;object-position:top;border-radius:18px;border:1px solid var(--line);box-shadow:0 12px 30px rgba(19,32,26,.12)}
+.how .pics .a{width:52%}.how .pics .b{width:42%;margin-top:40px}
+
+.quote{max-width:760px;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center}
+.quote blockquote{margin:0;font-family:var(--display);font-size:clamp(22px,3vw,30px);line-height:1.3}
+.quote cite{font-style:normal;color:var(--muted)}
+
+.cta{background:var(--pine);color:#f7f5f0;text-align:center}
+.cta .inner{display:flex;flex-direction:column;align-items:center;gap:18px}
+.cta h2{margin:0 auto;color:#fff7ef;font-family:var(--script);font-weight:700;font-size:clamp(40px,6vw,60px);max-width:none}
+.cta p{color:#d6e4dc;max-width:44ch}
+.cta .join{justify-content:center}
+
+footer{padding:28px 0 40px;font-size:14px;color:var(--muted)}
+footer .inner{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+
+<header class="hero">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="inner">
+    <span class="brand"><svg width="24" height="24" viewBox="0 0 24 24" fill="#efbd4a" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>Under the Tree</span>
+    <div class="copy">
+      <h1>Christmas shopping, finally under control.</h1>
+      <p class="lede">Every gift, every person, every dollar, from idea to under the tree. The gift planner for the person who does all the gifts.</p>
+      <form class="join" data-source="hero">
+        <label for="email1" class="sr" style="position:absolute;left:-9999px">Email address</label>
+        <input id="email1" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+        <button type="submit">Join the waitlist</button>
+      </form>
+      <p class="msg" role="status" aria-live="polite"></p>
+      <p class="fine">Launching for Christmas [YEAR]. We'll email you once when it's ready, plus an early-bird discount. No spam.</p>
+    </div>
+    <div class="shot"><img src="app-phone.png" alt="The app on a phone: 21 days to go, with gifts sorted into ideas, to buy, bought and wrapped, and a budget for each person" width="1170" height="2532"></div>
+  </div>
+  <div class="stripe" aria-hidden="true"></div>
+</header>
+
+<main>
+  <section>
+    <div class="inner">
+      <p class="kicker">Why you'll love it</p>
+      <h2>Stop keeping Christmas in your head.</h2>
+      <div class="benefits">
+        <article class="benefit">
+          <span class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <h3>See it all at a glance</h3>
+          <p>One screen shows who still needs a gift, what's bought and what's left to wrap. No more "did I already get something for Aunt Linda?"</p>
+        </article>
+        <article class="benefit">
+          <span class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+          <h3>Stay on budget, no spreadsheet</h3>
+          <p>Set a budget for each person and watch it fill as you buy. Gift cards and sale prices are counted, so you know what you really spent.</p>
+        </article>
+        <article class="benefit">
+          <span class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></span>
+          <h3>Never lose a gift idea</h3>
+          <p>Jot down ideas any time of year, with sizes and where to buy. When you're ready, one tap moves an idea onto your shopping list.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="how">
+    <div class="inner">
+      <div class="text">
+        <p class="kicker">How it works</p>
+        <h2>Every gift takes the same simple path.</h2>
+        <ol class="steps">
+          <li><b style="background:#d9d3c5">Idea</b><span>Save it the moment you think of it.</span></li>
+          <li><b style="background:#f07a6e">To buy</b><span>Your shopping list, ready in the store aisle.</span></li>
+          <li><b style="background:#efbd4a">Bought</b><span>Tap "Bought it" and enter what you paid.</span></li>
+          <li><b style="background:#86cfa6">Wrapped</b><span>Done. It's under the tree.</span></li>
+        </ol>
+        <p style="color:var(--muted)">Tap anyone on your list to see just their gifts, their budget and what's left.</p>
+      </div>
+      <div class="pics">
+        <img class="a" src="app-profile.png" alt="A person's profile in the app: Leo's budget, a gift idea, and a bought gift ready to wrap" width="1170" height="2532" loading="lazy">
+        <img class="b" src="app-phone.png" alt="" width="1170" height="2532" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="inner quote">
+      <p class="kicker">From a real family's Christmas</p>
+      <blockquote>“[A REAL QUOTE FROM A FRIEND WHO USED IT THIS DECEMBER.]”</blockquote>
+      <cite>[First name], [who they shop for, e.g. mom of three]</cite>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="inner">
+      <h2>Get on the list.</h2>
+      <p>Be first to know when Under the Tree opens, and get an early-bird discount for joining now.</p>
+      <form class="join" data-source="footer">
+        <label for="email2" style="position:absolute;left:-9999px">Email address</label>
+        <input id="email2" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+        <button type="submit">Join the waitlist</button>
+      </form>
+      <p class="msg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <span>© [YEAR] Under the Tree</span>
+    <span>We only use your email to tell you about Under the Tree. <a href="mailto:[YOUR EMAIL]">Contact us</a></span>
+  </div>
+</footer>
+
+<script>
+// ---- Supabase: same project as the app. Run marketing/waitlist-and-feedback.sql first. ----
+const SUPABASE_URL = "https://ojgakvxanvepvkjfugle.supabase.co";
+const SUPABASE_KEY = "sb_publishable_evfb0o-KF2u7NYsQ4pqAKQ_4ctIJaFr";
+const db = window.supabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+document.querySelectorAll("form.join").forEach(form=>{
+  const msg = form.nextElementSibling, btn = form.querySelector("button"), input = form.querySelector("input");
+  form.addEventListener("submit", async e=>{
+    e.preventDefault();
+    const email = input.value.trim().toLowerCase();
+    if(!db){ msg.textContent = "Sign-up isn't available right now. Please try again later."; return; }
+    btn.disabled = true; msg.textContent = "Adding you…";
+    const { error } = await db.from("waitlist").insert({ email, source: form.dataset.source });
+    btn.disabled = false;
+    if(!error || error.code === "23505"){ // 23505 = already on the list
+      msg.textContent = "You're on the list! We'll email you when it's ready. 🎄"; input.value = "";
+    } else msg.textContent = "Something went wrong. Please try again.";
+  });
+});
+
+// gentle snow in the hero
+(function(){
+  const c=document.getElementById("snow"), x=c.getContext("2d"), host=c.parentElement;
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W=0,H=0,flakes=[],on=true,raf=0,last=0;
+  function size(){ const d=Math.min(2,devicePixelRatio||1); W=host.clientWidth; H=host.clientHeight;
+    c.width=W*d; c.height=H*d; x.setTransform(d,0,0,d,0,0);
+    flakes=Array.from({length:Math.round(Math.min(80,W/14))},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.2,s:12+Math.random()*26,p:Math.random()*6,a:.35+Math.random()*.5})); draw(); }
+  function draw(){ x.clearRect(0,0,W,H); x.fillStyle="#fff"; for(const f of flakes){ x.globalAlpha=f.a; x.beginPath(); x.arc(f.x,f.y,f.r,0,7); x.fill(); } x.globalAlpha=1; }
+  function tick(t){ const dt=Math.min(.05,(t-(last||t))/1000); last=t;
+    for(const f of flakes){ f.y+=f.s*dt; f.x+=Math.sin(t/1700+f.p)*8*dt; if(f.y>H+4){ f.y=-4; f.x=Math.random()*W; } }
+    draw(); raf=on?requestAnimationFrame(tick):0; }
+  new ResizeObserver(size).observe(host);
+  if(still) return;
+  new IntersectionObserver(([e])=>{ on=e.isIntersecting; if(on&&!raf){ last=0; raf=requestAnimationFrame(tick); } }).observe(host);
+})();
+</script>
+</body>
+</html>
