@@ -77,6 +77,11 @@ h2{font-family:var(--display);font-size:20px}
 .meter i{display:block;height:100%;background:#2f7d5b}
 .meter i.close{background:var(--amber)} .meter i.over{background:var(--berry)}
 .pick:hover{border-color:#b9b19f}
+.pick.done{background:transparent;opacity:.8}
+.pick.done .nm::before{content:"✓";color:#2f7d5b;margin-right:6px}
+.done-h{margin:10px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.btn.done-btn{border:0;background:var(--spruce);color:#fff;font-weight:700}
+.btn.done-btn.undo{border:1px solid var(--spruce);background:transparent;color:var(--spruce)}
 .pick .go{display:flex;justify-content:space-between;align-items:center;width:100%}
 .icon-btn{width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--field);background:var(--surface);color:#3c4a43;flex:none}
 
@@ -246,6 +251,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
       <button type="submit" class="btn primary">Add to buy</button>
     </form>
     <div id="pfStages" style="display:flex;flex-direction:column;gap:18px"></div>
+    <button type="button" class="btn done-btn" id="pfDone">Done shopping</button>
     <button type="button" class="btn" id="pfEdit">Edit budget or remove</button>
   </div>
 </dialog>
@@ -328,13 +334,16 @@ function render(){
     const b=all?budget:(+p.budget||0), sp=mine.filter(counts).reduce((s,g)=>s+covered(g),0), left=b-sp, pct=b?Math.min(100,sp/b*100):0;
     const tb=nStage("tobuy",mine), tw=nStage("bought",mine), ideas=nStage("idea",mine);
     const done=!all&&mine.length>0&&!tb&&!tw&&!ideas;
-    const sub = done ? "All wrapped. Done!" : [tb&&`${tb} to buy`, tw&&`${tw} to wrap`, (!tb&&!tw)&&(mine.length?plural(mine.length,"gift"):"No gifts yet")].filter(Boolean).join(" · ");
-    return el("button",{type:"button",class:"pick","aria-haspopup":"dialog",onclick:()=>openProfile(p.name)},
+    const sub = p.done ? (tb||tw ? [tb&&`${tb} to buy`, tw&&`${tw} to wrap`].filter(Boolean).join(" · ") : "All set") : done ? "All wrapped. Done!" : [tb&&`${tb} to buy`, tw&&`${tw} to wrap`, (!tb&&!tw)&&(mine.length?plural(mine.length,"gift"):"No gifts yet")].filter(Boolean).join(" · ");
+    return el("button",{type:"button",class:"pick"+(p.done?" done":""),"aria-haspopup":"dialog",onclick:()=>openProfile(p.name)},
       el("span",{class:"top"}, el("span",{class:"nm"},p.name), el("span",{class:"left num"+(left<0?" over":"")},left<0?`${money(-left)} over`:`${money(left)} left`)),
       el("span",{class:"meter"},el("i",{class:left<0?"over":pct>=75?"close":null,style:`width:${pct}%`})),
       el("span",{class:"go"}, el("span",{class:"sub"},sub), svg("M9 6l6 6-6 6",16,2.2)));
   };
-  if(state.people.length) rows.push(...state.people.map(personRow));
+  const shopping=state.people.filter(p=>!p.done), finished=state.people.filter(p=>p.done);
+  rows.push(...shopping.map(personRow));
+  if(state.people.length && !shopping.length) rows.push(el("p",{class:"note"},"Everyone's done. Nice work!"));
+  if(finished.length) rows.push(el("h3",{class:"done-h"},`Done shopping · ${finished.length} of ${state.people.length}`), ...finished.map(personRow));
   else if(state.loaded){
     rows.push(el("p",{class:"note"},"No one on the list yet."));
     if(canEdit()) rows.push(el("button",{type:"button",class:"btn",onclick:()=>write(async()=>{
@@ -378,11 +387,19 @@ function renderProfile(){
   const secs=ORDER.map(st=>{ const list=mine.filter(g=>stageOf(g)===st).sort((a,c)=>a.item.localeCompare(c.item));
     return list.length ? el("div",{class:"pf-sec",style:`--c:${STAGES[st].color}`}, el("h3",{},`${STAGES[st].title} · ${list.length}`), ...list.map(g=>card(g,false))) : null; }).filter(Boolean);
   $("pfStages").replaceChildren(...(secs.length?secs:[el("p",{class:"empty"},`Nothing for ${p.name} yet. Add a gift or an idea above.`)]));
-  $("pfQuick").hidden=!canEdit(); $("pfEdit").hidden=!canEdit();
+  $("pfDone").textContent = p.done ? "Move back to shopping" : `Done shopping for ${p.name}`;
+  $("pfDone").classList.toggle("undo",!!p.done);
+  $("pfQuick").hidden=!canEdit(); $("pfEdit").hidden=!canEdit(); $("pfDone").hidden=!canEdit();
 }
 $("pfClose").onclick=()=>$("profileDlg").close();
 $("profileDlg").addEventListener("close",()=>{ state.profile=null; });
 $("profileDlg").addEventListener("click",e=>{ if(e.target===$("profileDlg")) $("profileDlg").close(); });
+$("pfDone").onclick=()=>{
+  const p=state.people.find(x=>x.name===state.profile); if(!p) return;
+  const done=!p.done;
+  write(()=>state.db.collection("people").doc(p.id).update({done}), done?`${p.name} moved to done`:`${p.name} moved back`);
+  if(done) $("profileDlg").close();
+};
 $("pfEdit").onclick=()=>{ const p=state.people.find(x=>x.name===state.profile); if(p) openPerson(p); };
 function profileAdd(stage){
   const item=$("pfItem").value.trim(), person=state.profile;
